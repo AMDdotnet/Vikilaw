@@ -2,11 +2,13 @@
 
 namespace Vikilaw.Domain.Entities;
 
-public class Reminder : BaseEntity
+public class Reminder
 {
-    public int LawyerId { get; set; }
-    public int EventId { get; set; }
-    public DateTimeOffset TriggerAt { get; set; }
+    public Guid Id { get; set; }
+    public Guid LawyerId { get; set; }
+    public Guid EventId { get; set; }
+    public DateTimeOffset TriggerAtUtc { get; set; }
     public ReminderStatus Status { get; set; }
-    public DateTimeOffset? ProcessedAt { get; set; }
+    public DateTimeOffset? ProcessedAtUtc { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
 }

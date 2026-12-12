@@ -2,17 +2,18 @@
 
 namespace Vikilaw.Domain.Entities;
 
-public class MatterEvent : BaseEntity
+public class MatterEvent
 {
-    public int LawyerId { get; set; }
-    public int MatterId { get; set; }
+    public Guid Id { get; set; }
+    public Guid LawyerId { get; set; }
+    public Guid? MatterId { get; set; }
     public string Title { get; set; } = null!;
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
     public EventType Type { get; set; }
     public EventStatus Status { get; set; }
-    public DateTimeOffset StartAt { get; set; }
-    public DateTimeOffset? EndAt { get; set; }
+    public DateTimeOffset StartAtUtc { get; set; }
+    public DateTimeOffset? EndAtUtc { get; set; }
     public string TimeZoneId { get; set; } = "UTC";
-    public string Location { get; set; } = string.Empty;
-    public DateTimeOffset? UpdateAt { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset? UpdateAtUtc { get; set; }
 }

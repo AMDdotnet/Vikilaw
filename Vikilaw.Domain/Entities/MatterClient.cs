@@ -2,9 +2,9 @@
 
 public class MatterClient
 {
-    public int LawyerId { get; set; }
-    public int MatterId { get; set; }
-    public int ClientId { get; set; }
-    public string RoleInMatter { get; set; } = string.Empty;
-    public string Notes { get; set; } = string.Empty;
+    public Guid LawyerId { get; set; }
+    public Guid MatterId { get; set; }
+    public Guid ClientId { get; set; }
+    public string? RoleInMatter { get; set; }
+    public string? Notes { get; set; }
 }

@@ -1,13 +1,16 @@
 ﻿namespace Vikilaw.Domain.Entities;
 
-public class Document : BaseEntity
+public class Document
 {
-    public int LawyerId { get; set; }
-    public int MatterId { get; set; }
+    public Guid Id { get; set; }
+    public Guid LawyerId { get; set; }
+    public Guid MatterId { get; set; }
     public string OriginalFileName { get; set; } = null!;
     public string StorageKey { get; set; } = null!;
     public string ContentType { get; set; } = null!;
     public long SizeBytes { get; set; }
-    public string Hash { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
+    public string? Hash { get; set; }
+    public string? Description { get; set; }
+    public DateTimeOffset UploadedAtUtc { get; set; }
+    public DateTimeOffset? ArchivedAtUtc { get; set; }
 }
