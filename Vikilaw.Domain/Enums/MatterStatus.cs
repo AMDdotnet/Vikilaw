@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Vikilaw.Domain.Enums
+﻿namespace Vikilaw.Domain.Enums
 {
     public enum MatterStatus
     {

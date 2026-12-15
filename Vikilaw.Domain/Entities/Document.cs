@@ -12,5 +12,5 @@ public class Document
     public string? Hash { get; set; }
     public string? Description { get; set; }
     public DateTimeOffset UploadedAtUtc { get; set; }
-    public DateTimeOffset? ArchivedAtUtc { get; set; }
+    public DateTimeOffset? DeletedAtUtc { get; set; }
 }

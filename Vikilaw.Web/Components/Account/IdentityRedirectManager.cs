@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;
-using Vikilaw.Web.Data;
+using Vikilaw.Infrastructure.Identity;
 
 namespace Vikilaw.Web.Components.Account
 {

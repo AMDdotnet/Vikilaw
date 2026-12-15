@@ -15,5 +15,5 @@ public class MatterEvent
     public DateTimeOffset? EndAtUtc { get; set; }
     public string TimeZoneId { get; set; } = "UTC";
     public DateTimeOffset CreatedAtUtc { get; set; }
-    public DateTimeOffset? UpdateAtUtc { get; set; }
+    public DateTimeOffset? UpdatedAtUtc { get; set; }
 }

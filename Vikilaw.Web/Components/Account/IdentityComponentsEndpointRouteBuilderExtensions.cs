@@ -9,7 +9,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using Vikilaw.Web.Components.Account.Pages;
 using Vikilaw.Web.Components.Account.Pages.Manage;
-using Vikilaw.Web.Data;
+using Vikilaw.Infrastructure.Identity;
 
 namespace Microsoft.AspNetCore.Routing
 {

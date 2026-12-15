@@ -1,6 +1,4 @@
-﻿using Vikilaw.Domain.Enums;
-
-namespace Vikilaw.Domain.Entities;
+﻿namespace Vikilaw.Domain.Entities;
 
 public class Notification
 {
