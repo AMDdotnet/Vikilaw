@@ -1,9 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
-using Vikilaw.Infrastructure.Persistence;
 
-namespace Vikilaw.Infrastrocture.Persistence;
+namespace Vikilaw.Infrastructure.Persistence;
 
 public class AppDbContextFactory
     : IDesignTimeDbContextFactory<AppDbContext>
