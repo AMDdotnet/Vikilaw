@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Vikilaw.Application/Vikilaw.Application.csproj" Id="1f216665-9755-4285-8c96-a07e31ab1fec" />
+  <Project Path="Vikilaw.Domain/Vikilaw.Domain.csproj" />
+  <Project Path="Vikilaw.Infrastructure/Vikilaw.Infrastructure.csproj" Id="2ff66d0c-b2ab-4865-a8cc-dd3810d26fea" />
+  <Project Path="Vikilaw.Web/Vikilaw.Web.csproj" Id="25f486fe-b62c-4357-9042-4e29338a7346" />
+</Solution>
