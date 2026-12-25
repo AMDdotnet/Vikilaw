@@ -26,27 +26,27 @@
             <hr />
             <ValidationSummary class="text-danger" role="alert" />
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.FirstName" id="Input.FirstName" class="form-control" autocomplete="given-name" aria-required="true" placeholder="نام" />
+                <InputText @bind-Value="Input.FirstName" dir="rtl" id="Input.FirstName" class="form-control" autocomplete="given-name" aria-required="true" />
                 <label for="Input.FirstName">نام</label>
                 <ValidationMessage For="() => Input.FirstName" class="text-danger" />
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.LastName" id="Input.LastName" class="form-control" autocomplete="family-name" aria-required="true" placeholder="نام خانوادگی" />
+                <InputText @bind-Value="Input.LastName" id="Input.LastName" dir="rtl" class="form-control" autocomplete="family-name" aria-required="true" />
                 <label for="Input.LastName">نام خانوادگی</label>
                 <ValidationMessage For="() => Input.LastName" class="text-danger" />
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" dir="ltr" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" dir="rtl" autocomplete="username" aria-required="true" />
                 <label for="Input.Email">ایمیل</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
             <div class="form-floating mb-3">
-                <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" dir="ltr" autocomplete="new-password" aria-required="true" placeholder="رمز عبور" />
+                <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" dir="rtl" autocomplete="new-password" aria-required="true" />
                 <label for="Input.Password">رمز عبور (حداقل @IdentityRules.PasswordMinLength کاراکتر و شامل رقم)</label>
                 <ValidationMessage For="() => Input.Password" class="text-danger" />
             </div>
             <div class="form-floating mb-3">
-                <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" dir="ltr" autocomplete="new-password" aria-required="true" placeholder="تکرار رمز عبور" />
+                <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" dir="rtl" autocomplete="new-password" aria-required="true" />
                 <label for="Input.ConfirmPassword">تکرار رمز عبور</label>
                 <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
             </div>

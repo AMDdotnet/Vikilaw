@@ -27,12 +27,12 @@
                 <label for="email" class="form-label">ایمیل</label>
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.FirstName" id="Input.FirstName" class="form-control" placeholder="نام" />
+                <InputText @bind-Value="Input.FirstName" id="Input.FirstName" dir="rtl" class="form-control" />
                 <label for="Input.FirstName" class="form-label">نام</label>
                 <ValidationMessage For="() => Input.FirstName" class="text-danger" />
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.LastName" id="Input.LastName" class="form-control" placeholder="نام خانوادگی" />
+                <InputText @bind-Value="Input.LastName" id="Input.LastName" dir="rtl" class="form-control" />
                 <label for="Input.LastName" class="form-label">نام خانوادگی</label>
                 <ValidationMessage For="() => Input.LastName" class="text-danger" />
             </div>

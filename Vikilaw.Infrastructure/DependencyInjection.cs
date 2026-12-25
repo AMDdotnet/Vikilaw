@@ -24,8 +24,7 @@ public static class DependencyInjection
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
-                "Connection string 'DefaultConnection' is not configured. " +
-                "Set it with: dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"<value>\" --project Vikilaw.Web");
+                "Connection string 'DefaultConnection' is not configured. ");
         }
 
         // Use Caseها هر عملیات را با یک DbContext کوتاه‌عمر از Factory انجام می‌دهند.

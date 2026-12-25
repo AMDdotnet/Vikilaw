@@ -22,12 +22,12 @@
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
-                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" dir="ltr" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" dir="rtl" autocomplete="username" aria-required="true" />
                     <label for="Input.Email" class="form-label">ایمیل</label>
                     <ValidationMessage For="() => Input.Email" class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
-                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" dir="ltr" autocomplete="current-password" aria-required="true" placeholder="رمز عبور" />
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" dir="rtl" autocomplete="current-password" aria-required="true" />
                     <label for="Input.Password" class="form-label">رمز عبور</label>
                     <ValidationMessage For="() => Input.Password" class="text-danger" />
                 </div>
