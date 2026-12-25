@@ -1,0 +1,162 @@
+@page "/clients"
+@attribute [Authorize]
+
+@inject GetClientsQueryHandler GetClients
+@inject PersianDateFormatter DateFormatter
+
+<PageTitle>موکلان</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">موکلان</h1>
+    <a class="btn btn-primary" href="/clients/new">ثبت موکل جدید</a>
+</div>
+
+<form class="row g-2 align-items-center mb-3" @onsubmit="SearchAsync">
+    <div class="col-12 col-md-6">
+        <input type="search" class="form-control" dir="rtl" maxlength="@ClientRules.SearchTextMaxLength"
+               placeholder="جست‌وجو با نام، نام خانوادگی یا شماره‌ی تماس"
+               aria-label="جست‌وجوی موکل"
+               @bind="searchText" @bind:event="oninput" />
+    </div>
+    <div class="col-auto">
+        <div class="form-check">
+            <input id="includeArchived" type="checkbox" class="form-check-input" @bind="includeArchived" />
+            <label for="includeArchived" class="form-check-label">نمایش بایگانی‌شده‌ها</label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary" disabled="@isLoading">جست‌وجو</button>
+    </div>
+</form>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+else if (isLoading && result is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else if (result is not null)
+{
+    if (result.TotalCount == 0)
+    {
+        <p class="text-muted">موکلی پیدا نشد.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>نام و نام خانوادگی</th>
+                        <th>کد ملی</th>
+                        <th>شماره‌ی تماس</th>
+                        <th>تاریخ ثبت</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in result.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a href="@($"/clients/{item.Id}")">@item.FirstName @item.LastName</a>
+                                @if (item.IsArchived)
+                                {
+                                    <span class="badge text-bg-secondary ms-1">بایگانی‌شده</span>
+                                }
+                            </td>
+                            <td><span dir="ltr">@item.NationalId</span></td>
+                            <td>
+                                @if (string.IsNullOrEmpty(item.PhoneNumber)) { <span class="text-muted">—</span> }
+                                else { <span dir="ltr">@item.PhoneNumber</span> }
+                            </td>
+                            <td>@DateFormatter.Format(item.CreatedAtUtc)</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="@($"/clients/{item.Id}")">مشاهده</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        if (result.TotalPages > 1)
+        {
+            <nav aria-label="صفحه‌بندی">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                            disabled="@(isLoading || result.Page <= 1)" @onclick="PreviousPageAsync">قبلی</button>
+                    <span>صفحه‌ی @ToPersianDigits(result.Page) از @ToPersianDigits(result.TotalPages)</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                            disabled="@(isLoading || result.Page >= result.TotalPages)" @onclick="NextPageAsync">بعدی</button>
+                    <span class="text-muted ms-2">(@ToPersianDigits(result.TotalCount) موکل)</span>
+                </div>
+            </nav>
+        }
+    }
+}
+
+@code {
+    private string? searchText;
+    private bool includeArchived;
+    private int page = 1;
+    private bool isLoading;
+    private string? errorMessage;
+    private PagedResult<ClientListItemDto>? result;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await DateFormatter.EnsureLoadedAsync();
+        await LoadAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (page > 1)
+        {
+            page--;
+            await LoadAsync();
+        }
+    }
+
+    private async Task NextPageAsync()
+    {
+        page++;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var response = await GetClients.HandleAsync(
+                new GetClientsQuery(searchText, includeArchived, page, ClientRules.DefaultPageSize));
+
+            if (response.Succeeded && response.Value is { } pagedResult)
+            {
+                result = pagedResult;
+            }
+            else
+            {
+                errorMessage = string.Join(" ", response.Errors);
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string ToPersianDigits(int value) =>
+        string.Concat(value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            .Select(c => (char)('\u06F0' + (c - '0'))));
+}

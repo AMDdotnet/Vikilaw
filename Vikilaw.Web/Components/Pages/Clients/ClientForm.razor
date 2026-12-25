@@ -1,0 +1,89 @@
+<EditForm Model="Model" OnValidSubmit="HandleValidSubmitAsync" class="client-form">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" role="alert" />
+
+    @if (Errors.Count > 0)
+    {
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">
+                @foreach (var error in Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="firstName" class="form-label">نام <span class="text-danger">*</span></label>
+            <InputText id="firstName" @bind-Value="Model.FirstName" class="form-control" dir="rtl" autocomplete="off" />
+            <ValidationMessage For="() => Model.FirstName" class="text-danger" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="lastName" class="form-label">نام خانوادگی <span class="text-danger">*</span></label>
+            <InputText id="lastName" @bind-Value="Model.LastName" class="form-control" dir="rtl" autocomplete="off" />
+            <ValidationMessage For="() => Model.LastName" class="text-danger" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="nationalId" class="form-label">کد ملی <span class="text-danger">*</span></label>
+            <InputText id="nationalId" @bind-Value="Model.NationalId" class="form-control" dir="ltr" inputmode="numeric" autocomplete="off" />
+            <ValidationMessage For="() => Model.NationalId" class="text-danger" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="phoneNumber" class="form-label">شماره‌ی تماس</label>
+            <InputText id="phoneNumber" @bind-Value="Model.PhoneNumber" class="form-control" dir="ltr" inputmode="tel" autocomplete="off" />
+            <ValidationMessage For="() => Model.PhoneNumber" class="text-danger" />
+        </div>
+
+        <div class="col-md-6">
+            <label for="email" class="form-label">ایمیل</label>
+            <InputText id="email" @bind-Value="Model.Email" class="form-control" dir="ltr" inputmode="email" autocomplete="off" />
+            <ValidationMessage For="() => Model.Email" class="text-danger" />
+        </div>
+
+        <div class="col-12">
+            <label for="address" class="form-label">نشانی</label>
+            <InputText id="address" @bind-Value="Model.Address" class="form-control" dir="rtl" autocomplete="off" />
+            <ValidationMessage For="() => Model.Address" class="text-danger" />
+        </div>
+
+        <div class="col-12">
+            <label for="notes" class="form-label">یادداشت</label>
+            <InputTextArea id="notes" @bind-Value="Model.Notes" class="form-control" dir="rtl" rows="4" />
+            <ValidationMessage For="() => Model.Notes" class="text-danger" />
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@IsSubmitting">
+            @(IsSubmitting ? "در حال ذخیره..." : SubmitText)
+        </button>
+        <a class="btn btn-outline-secondary" href="@CancelHref">انصراف</a>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public ClientFormModel Model { get; set; } = default!;
+
+    [Parameter]
+    public string SubmitText { get; set; } = "ذخیره";
+
+    [Parameter, EditorRequired]
+    public string CancelHref { get; set; } = "/clients";
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Errors { get; set; } = [];
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+
+    private Task HandleValidSubmitAsync() => OnSubmit.InvokeAsync();
+}

@@ -7,6 +7,7 @@ using Vikilaw.Infrastructure;
 using Vikilaw.Web.Authentication;
 using Vikilaw.Web.Components;
 using Vikilaw.Web.Components.Account;
+using Vikilaw.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +81,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<ICurrentLawyer, ServerCurrentLawyer>();
+builder.Services.AddScoped<PersianDateFormatter>();
 
 var app = builder.Build();
 

@@ -64,6 +64,7 @@ public static class DependencyInjection
         // پیاده‌سازی Abstractionهای Application
         services.AddScoped<ILawyerRegistrar, LawyerRegistrar>();
         services.AddScoped<ILawyerProfileStore, LawyerProfileStore>();
+        services.AddScoped<IClientStore, ClientStore>();
 
         return services;
     }
