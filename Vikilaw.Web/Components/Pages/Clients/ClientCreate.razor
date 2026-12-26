@@ -1,0 +1,50 @@
+@page "/clients/new"
+@attribute [Authorize]
+
+@inject CreateClientCommandHandler CreateClient
+@inject NavigationManager NavigationManager
+
+<PageTitle>ثبت موکل جدید</PageTitle>
+
+<h1>ثبت موکل جدید</h1>
+
+<ClientForm Model="model"
+            SubmitText="ثبت موکل"
+            CancelHref="/clients"
+            IsSubmitting="isSubmitting"
+            Errors="errors"
+            OnSubmit="SubmitAsync" />
+
+@code {
+    private readonly ClientFormModel model = new();
+    private IReadOnlyList<string> errors = [];
+    private bool isSubmitting;
+
+    private async Task SubmitAsync()
+    {
+        if (isSubmitting)
+        {
+            return;
+        }
+
+        isSubmitting = true;
+        errors = [];
+
+        try
+        {
+            var result = await CreateClient.HandleAsync(model.ToCreateCommand());
+
+            if (result.Succeeded)
+            {
+                NavigationManager.NavigateTo($"/clients/{result.Value}");
+                return;
+            }
+
+            errors = result.Errors;
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+}

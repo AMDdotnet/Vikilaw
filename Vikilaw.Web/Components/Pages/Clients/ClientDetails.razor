@@ -1,0 +1,163 @@
+@page "/clients/{ClientId:guid}"
+@attribute [Authorize]
+
+@inject GetClientByIdQueryHandler GetClient
+@inject ArchiveClientCommandHandler ArchiveClient
+@inject PersianDateFormatter DateFormatter
+
+<PageTitle>مشخصات موکل</PageTitle>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger" role="alert">@loadError</div>
+    <a class="btn btn-outline-secondary" href="/clients">بازگشت به فهرست موکلان</a>
+}
+else if (client is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else
+{
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="mb-0">@client.FirstName @client.LastName</h1>
+        @if (client.IsArchived)
+        {
+            <span class="badge text-bg-secondary">بایگانی‌شده</span>
+        }
+    </div>
+
+    if (actionError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@actionError</div>
+    }
+
+    <dl class="row">
+        <dt class="col-sm-3">کد ملی</dt>
+        <dd class="col-sm-9"><span dir="ltr">@client.NationalId</span></dd>
+
+        <dt class="col-sm-3">شماره‌ی تماس</dt>
+        <dd class="col-sm-9">
+            @if (string.IsNullOrEmpty(client.PhoneNumber)) { <span class="text-muted">—</span> }
+            else { <span dir="ltr">@client.PhoneNumber</span> }
+        </dd>
+
+        <dt class="col-sm-3">ایمیل</dt>
+        <dd class="col-sm-9">
+            @if (string.IsNullOrEmpty(client.Email)) { <span class="text-muted">—</span> }
+            else { <span dir="ltr">@client.Email</span> }
+        </dd>
+
+        <dt class="col-sm-3">نشانی</dt>
+        <dd class="col-sm-9">
+            @if (string.IsNullOrEmpty(client.Address)) { <span class="text-muted">—</span> }
+            else { <span>@client.Address</span> }
+        </dd>
+
+        <dt class="col-sm-3">یادداشت</dt>
+        <dd class="col-sm-9" style="white-space: pre-wrap;">
+            @if (string.IsNullOrEmpty(client.Notes)) { <span class="text-muted">—</span> }
+            else { <span>@client.Notes</span> }
+        </dd>
+
+        <dt class="col-sm-3">تاریخ ثبت</dt>
+        <dd class="col-sm-9">@DateFormatter.Format(client.CreatedAtUtc)</dd>
+
+        @if (client.UpdatedAtUtc is { } updatedAtUtc)
+        {
+            <dt class="col-sm-3">آخرین تغییر</dt>
+            <dd class="col-sm-9">@DateFormatter.Format(updatedAtUtc)</dd>
+        }
+
+        @if (client.ArchivedAtUtc is { } archivedAtUtc)
+        {
+            <dt class="col-sm-3">تاریخ بایگانی</dt>
+            <dd class="col-sm-9">@DateFormatter.Format(archivedAtUtc)</dd>
+        }
+    </dl>
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (!client.IsArchived)
+        {
+            <a class="btn btn-primary" href="@($"/clients/{ClientId}/edit")">ویرایش</a>
+
+            if (!confirmingArchive)
+            {
+                <button type="button" class="btn btn-outline-danger" @onclick="() => confirmingArchive = true">بایگانی</button>
+            }
+        }
+        <a class="btn btn-outline-secondary" href="/clients">بازگشت به فهرست</a>
+    </div>
+
+    if (confirmingArchive && !client.IsArchived)
+    {
+        <div class="alert alert-warning mt-3" role="alert">
+            <p class="mb-2">موکل «@client.FirstName @client.LastName» بایگانی شود؟ موکل بایگانی‌شده از فهرست پیش‌فرض حذف می‌شود و دیگر قابل ویرایش نیست.</p>
+            <button type="button" class="btn btn-danger" disabled="@isArchiving" @onclick="ArchiveAsync">
+                @(isArchiving ? "در حال بایگانی..." : "بله، بایگانی شود")
+            </button>
+            <button type="button" class="btn btn-outline-secondary" disabled="@isArchiving" @onclick="() => confirmingArchive = false">انصراف</button>
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid ClientId { get; set; }
+
+    private ClientDetailsDto? client;
+    private string? loadError;
+    private string? actionError;
+    private bool confirmingArchive;
+    private bool isArchiving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await DateFormatter.EnsureLoadedAsync();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        client = null;
+        loadError = null;
+
+        var result = await GetClient.HandleAsync(new GetClientByIdQuery(ClientId));
+
+        if (result.Succeeded && result.Value is { } details)
+        {
+            client = details;
+        }
+        else
+        {
+            loadError = string.Join(" ", result.Errors);
+        }
+    }
+
+    private async Task ArchiveAsync()
+    {
+        if (isArchiving)
+        {
+            return;
+        }
+
+        isArchiving = true;
+        actionError = null;
+
+        try
+        {
+            var result = await ArchiveClient.HandleAsync(new ArchiveClientCommand(ClientId));
+
+            if (!result.Succeeded)
+            {
+                actionError = string.Join(" ", result.Errors);
+            }
+
+            confirmingArchive = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isArchiving = false;
+        }
+    }
+}

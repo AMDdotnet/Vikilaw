@@ -1,0 +1,90 @@
+@page "/clients/{ClientId:guid}/edit"
+@attribute [Authorize]
+
+@inject GetClientByIdQueryHandler GetClient
+@inject UpdateClientCommandHandler UpdateClient
+@inject NavigationManager NavigationManager
+
+<PageTitle>ویرایش موکل</PageTitle>
+
+<h1>ویرایش موکل</h1>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger" role="alert">@loadError</div>
+    <a class="btn btn-outline-secondary" href="/clients">بازگشت به فهرست موکلان</a>
+}
+else if (model is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else
+{
+    <ClientForm Model="model"
+                SubmitText="ذخیره‌ی تغییرات"
+                CancelHref="@($"/clients/{ClientId}")"
+                IsSubmitting="isSubmitting"
+                Errors="errors"
+                OnSubmit="SubmitAsync" />
+}
+
+@code {
+    [Parameter]
+    public Guid ClientId { get; set; }
+
+    private ClientFormModel? model;
+    private string? loadError;
+    private IReadOnlyList<string> errors = [];
+    private bool isSubmitting;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        model = null;
+        loadError = null;
+        errors = [];
+
+        var result = await GetClient.HandleAsync(new GetClientByIdQuery(ClientId));
+
+        if (!result.Succeeded || result.Value is not { } client)
+        {
+            loadError = string.Join(" ", result.Errors);
+            return;
+        }
+
+        if (client.IsArchived)
+        {
+            loadError = "موکل بایگانی‌شده قابل ویرایش نیست.";
+            return;
+        }
+
+        model = ClientFormModel.From(client);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (isSubmitting || model is null)
+        {
+            return;
+        }
+
+        isSubmitting = true;
+        errors = [];
+
+        try
+        {
+            var result = await UpdateClient.HandleAsync(model.ToUpdateCommand(ClientId));
+
+            if (result.Succeeded)
+            {
+                NavigationManager.NavigateTo($"/clients/{ClientId}");
+                return;
+            }
+
+            errors = result.Errors;
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+}

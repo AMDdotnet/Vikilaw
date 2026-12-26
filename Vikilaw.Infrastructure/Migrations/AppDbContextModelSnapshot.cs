@@ -302,8 +302,8 @@ namespace Vikilaw.Infrastructure.Migrations
 
                     b.Property<string>("TimeZoneId")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 

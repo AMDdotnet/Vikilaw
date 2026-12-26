@@ -1,7 +1,43 @@
-﻿@page "/"
+@page "/"
+@attribute [Authorize]
 
-<PageTitle>Home</PageTitle>
+@using Microsoft.AspNetCore.Authorization
+@using Vikilaw.Application.Identity.DTOs
+@using Vikilaw.Application.Identity.Queries
 
-<h1>Hello, world!</h1>
+@inject GetLawyerProfileQueryHandler GetLawyerProfile
 
-Welcome to your new app.
+<PageTitle>ویکیلو</PageTitle>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+else if (profile is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else
+{
+    <h1>خوش آمدید، @profile.FirstName @profile.LastName</h1>
+    <p>به ویکیلو، سامانه‌ی مدیریت پرونده‌ی وکلا، خوش آمدید.</p>
+}
+
+@code {
+    private LawyerProfileDto? profile;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await GetLawyerProfile.HandleAsync();
+
+        if (result.Succeeded)
+        {
+            profile = result.Value;
+        }
+        else
+        {
+            errorMessage = string.Join(" ", result.Errors);
+        }
+    }
+}
