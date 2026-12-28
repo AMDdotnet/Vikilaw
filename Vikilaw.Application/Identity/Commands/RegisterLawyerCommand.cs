@@ -7,6 +7,5 @@ public sealed record RegisterLawyerCommand(
     string Password,
     string TimeZoneId)
 {
-    // جلوگیری از درز رمز عبور در لاگ‌ها: ToString پیش‌فرض Record همه‌ی خصوصیت‌ها را چاپ می‌کند.
     public override string ToString() => nameof(RegisterLawyerCommand);
 }

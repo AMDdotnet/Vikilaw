@@ -7,7 +7,6 @@ public sealed class UpdateLawyerProfileCommandValidator : AbstractValidator<Upda
 {
     public UpdateLawyerProfileCommandValidator()
     {
-        // برای هر فیلد فقط اولین خطا نمایش داده شود.
         RuleLevelCascadeMode = CascadeMode.Stop;
 
         RuleFor(x => x.FirstName)

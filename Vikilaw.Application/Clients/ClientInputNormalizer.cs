@@ -2,11 +2,6 @@ using Vikilaw.Application.Clients.DTOs;
 
 namespace Vikilaw.Application.Clients;
 
-/// <summary>
-/// نرمال‌سازی ورودی موکل پیش از اعتبارسنجی و ذخیره/جست‌وجو:
-/// تبدیل ارقام فارسی و عربی به لاتین، یکسان‌سازی «ی» و «ک» عربی و فارسی، و حذف فاصله‌های اضافه.
-/// بدون این کار، جست‌وجو و تشخیص تکراری بودن قابل اعتماد نیست.
-/// </summary>
 public static class ClientInputNormalizer
 {
     public static string NormalizeDigits(string value)
@@ -37,12 +32,11 @@ public static class ClientInputNormalizer
         ArgumentNullException.ThrowIfNull(value);
 
         return value
-            .Replace('\u064A', '\u06CC') // ي عربی -> ی
-            .Replace('\u0649', '\u06CC') // ى (الف مقصوره) -> ی
-            .Replace('\u0643', '\u06A9'); // ك عربی -> ک
+            .Replace('\u064A', '\u06CC')
+            .Replace('\u0649', '\u06CC')
+            .Replace('\u0643', '\u06A9');
     }
 
-    /// <summary>حذف فاصله‌های ابتدا و انتها و تبدیل فاصله‌های پشت‌سرهم به یک فاصله.</summary>
     public static string CollapseSpaces(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -64,7 +58,6 @@ public static class ClientInputNormalizer
                && normalized.All(c => c is >= '0' and <= '9');
     }
 
-    /// <summary>شماره‌ی تماس اختیاری: ارقام لاتین، بدون فاصله، خط تیره و پرانتز. خالی => null.</summary>
     public static string? NormalizePhone(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -77,10 +70,6 @@ public static class ClientInputNormalizer
         return new string(normalized.Where(c => c is not (' ' or '-' or '(' or ')')).ToArray());
     }
 
-    /// <summary>
-    /// اختیاری. در صورت وجود: یک + اختیاری در ابتدا و سپس ۷ تا ۱۵ رقم (حداکثر طول E.164).
-    /// قالب خاص ایران عمداً الزام نشده است.
-    /// </summary>
     public static bool IsValidPhone(string? value)
     {
         var normalized = NormalizePhone(value);
@@ -99,7 +88,6 @@ public static class ClientInputNormalizer
     public static string? NormalizeOptionalText(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>متن جست‌وجو: ارقام و حروف نرمال‌شده و فاصله‌های یکسان؛ خالی => null.</summary>
     public static string? NormalizeSearchText(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))

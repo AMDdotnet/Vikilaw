@@ -5,10 +5,6 @@ using Vikilaw.Application.Clients.DTOs;
 
 namespace Vikilaw.Web.Components.Pages.Clients;
 
-/// <summary>
-/// مدل فرم ثبت/ویرایش موکل. اعتبارسنجی اینجا فقط برای بازخورد سریع به کاربر است؛
-/// مرجع اصلی اعتبارسنجی، FluentValidation در لایه‌ی Application است.
-/// </summary>
 public sealed class ClientFormModel : IValidatableObject
 {
     [Required(ErrorMessage = "نام را وارد کنید.")]

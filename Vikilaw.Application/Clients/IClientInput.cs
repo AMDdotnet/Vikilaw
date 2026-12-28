@@ -1,8 +1,5 @@
 namespace Vikilaw.Application.Clients;
 
-/// <summary>
-/// فیلدهای مشترک ورودی ثبت و ویرایش موکل. فیلد LawyerId عمداً وجود ندارد.
-/// </summary>
 public interface IClientInput
 {
     string FirstName { get; }

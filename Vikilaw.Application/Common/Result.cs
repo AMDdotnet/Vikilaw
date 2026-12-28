@@ -1,9 +1,5 @@
 namespace Vikilaw.Application.Common;
 
-/// <summary>
-/// نتیجه‌ی یک عملیات Application بدون مقدار بازگشتی.
-/// خطاها پیام‌های فارسی قابل نمایش به کاربر هستند.
-/// </summary>
 public sealed class Result
 {
     private Result(bool succeeded, IReadOnlyList<string> errors)
@@ -23,9 +19,6 @@ public sealed class Result
     public static Result Failure(IEnumerable<string> errors) => new(false, errors.ToArray());
 }
 
-/// <summary>
-/// نتیجه‌ی یک عملیات Application همراه با مقدار بازگشتی در حالت موفق.
-/// </summary>
 public sealed class Result<T>
 {
     private Result(bool succeeded, T? value, IReadOnlyList<string> errors)

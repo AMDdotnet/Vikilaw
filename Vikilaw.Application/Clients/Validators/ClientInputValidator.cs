@@ -2,13 +2,11 @@ using FluentValidation;
 
 namespace Vikilaw.Application.Clients.Validators;
 
-/// <summary>قواعد مشترک ثبت و ویرایش موکل.</summary>
 public abstract class ClientInputValidator<T> : AbstractValidator<T>
     where T : IClientInput
 {
     protected ClientInputValidator()
     {
-        // برای هر فیلد فقط اولین خطا نمایش داده شود.
         RuleLevelCascadeMode = CascadeMode.Stop;
 
         RuleFor(x => x.FirstName)

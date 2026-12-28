@@ -4,9 +4,6 @@ using Vikilaw.Application.Identity.DTOs;
 
 namespace Vikilaw.Infrastructure.Persistence;
 
-/// <summary>
-/// هر عملیات یک DbContext کوتاه‌عمر از Factory می‌سازد (قانون بخش ۱۰ مستند Instructions).
-/// </summary>
 internal sealed class LawyerProfileStore(IDbContextFactory<AppDbContext> dbContextFactory) : ILawyerProfileStore
 {
     public async Task<LawyerProfileDto?> GetAsync(Guid lawyerId, CancellationToken cancellationToken = default)

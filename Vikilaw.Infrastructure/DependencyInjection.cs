@@ -27,12 +27,9 @@ public static class DependencyInjection
                 "Connection string 'DefaultConnection' is not configured. ");
         }
 
-        // Use Caseها هر عملیات را با یک DbContext کوتاه‌عمر از Factory انجام می‌دهند.
         services.AddDbContextFactory<AppDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        // ASP.NET Core Identity (Stores) به یک DbContext اسکوپ‌دار نیاز دارد؛
-        // آن را از همان Factory می‌سازیم تا Options و تنظیمات یکسان بماند.
         services.AddScoped(serviceProvider =>
             serviceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
@@ -41,7 +38,6 @@ public static class DependencyInjection
         // Identity
         services.AddIdentityCore<ApplicationUser>(options =>
         {
-            // زیرساخت ایمیل در MVP وجود ندارد؛ تأیید ایمیل فعال نیست.
             options.SignIn.RequireConfirmedAccount = false;
             options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
 
@@ -61,7 +57,6 @@ public static class DependencyInjection
         .AddSignInManager()
         .AddErrorDescriber<PersianIdentityErrorDescriber>();
 
-        // پیاده‌سازی Abstractionهای Application
         services.AddScoped<ILawyerRegistrar, LawyerRegistrar>();
         services.AddScoped<ILawyerProfileStore, LawyerProfileStore>();
         services.AddScoped<IClientStore, ClientStore>();

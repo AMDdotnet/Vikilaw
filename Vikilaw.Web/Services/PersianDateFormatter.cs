@@ -3,11 +3,6 @@ using Vikilaw.Application.Identity.Queries;
 
 namespace Vikilaw.Web.Services;
 
-/// <summary>
-/// فقط برای نمایش: تاریخ‌های ذخیره‌شده به‌صورت UTC را به منطقه‌ی زمانی وکیل و تقویم شمسی تبدیل می‌کند.
-/// ذخیره‌سازی و محاسبات همیشه UTC می‌مانند.
-/// Scoped است (یک نمونه به ازای هر Circuit) و منطقه‌ی زمانی را یک بار بارگذاری می‌کند.
-/// </summary>
 /// <remarks>
 /// PersianCalendar در .NET در برخی تاریخ‌ها ممکن است یک روز اختلاف داشته باشد؛
 /// این موضوع در فاز تقویم و رویدادها دوباره بررسی می‌شود.
@@ -36,7 +31,6 @@ public sealed class PersianDateFormatter(GetLawyerProfileQueryHandler getLawyerP
         loaded = true;
     }
 
-    /// <summary>قالب خروجی: ۱۴۰۵/۰۱/۱۵ ۱۴:۳۰</summary>
     public string Format(DateTimeOffset value)
     {
         var local = TimeZoneInfo.ConvertTime(value, timeZone).DateTime;
@@ -51,7 +45,6 @@ public sealed class PersianDateFormatter(GetLawyerProfileQueryHandler getLawyerP
         }
         catch (ArgumentOutOfRangeException)
         {
-            // خارج از بازه‌ی پشتیبانی PersianCalendar؛ به نمایش میلادی برمی‌گردیم.
             text = local.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         }
 

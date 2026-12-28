@@ -6,8 +6,7 @@ namespace Microsoft.AspNetCore.Routing
 {
     internal static class IdentityComponentsEndpointRouteBuilderExtensions
     {
-        // Endpointهای مورد نیاز صفحه‌های Identity در /Components/Account/Pages.
-        // ورود خارجی، Passkey، 2FA و دانلود/حذف داده‌ی شخصی خارج از محدوده‌ی MVP هستند و حذف شده‌اند.
+        // The necessary endpoints for the Identity pages in /Components/Account/Pages.
         public static IEndpointConventionBuilder MapAdditionalIdentityEndpoints(this IEndpointRouteBuilder endpoints)
         {
             ArgumentNullException.ThrowIfNull(endpoints);

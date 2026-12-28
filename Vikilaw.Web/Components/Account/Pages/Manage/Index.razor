@@ -74,7 +74,8 @@
 
         email = await UserManager.GetEmailAsync(user);
 
-        // فقط در درخواست GET فرم با مقادیر ذخیره‌شده پر می‌شود؛ در POST مقادیر ارسالی کاربر حفظ می‌شود.
+        // Only in GET requests, the form is populated with saved values;
+        // in POST, the user's submitted values are preserved.
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
             var profile = await GetLawyerProfile.HandleAsync(HttpContext.RequestAborted);

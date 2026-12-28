@@ -5,9 +5,6 @@ using Vikilaw.Application.Identity.DTOs;
 
 namespace Vikilaw.Application.Identity.Queries;
 
-/// <summary>
-/// پروفایل وکیل جاری را برمی‌گرداند. این Query ورودی ندارد، چون هدف همیشه وکیل احراز هویت‌شده است.
-/// </summary>
 public sealed class GetLawyerProfileQueryHandler(
     ICurrentLawyer currentLawyer,
     ILawyerProfileStore store)

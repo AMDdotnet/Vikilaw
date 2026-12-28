@@ -1,8 +1,5 @@
 namespace Vikilaw.Application.Clients.DTOs;
 
-/// <summary>
-/// داده‌ی نرمال‌شده و معتبر موکل که به Persistence داده می‌شود.
-/// </summary>
 public sealed record ClientData(
     string FirstName,
     string LastName,

@@ -2,10 +2,6 @@ namespace Vikilaw.Application.Identity;
 
 public sealed record TimeZoneOption(string Id, string DisplayName);
 
-/// <summary>
-/// فهرست محدود مناطق زمانی قابل انتخاب (شناسه‌های IANA).
-/// همه‌ی شناسه‌ها کوتاه‌تر از <see cref="IdentityRules.TimeZoneIdMaxLength"/> هستند.
-/// </summary>
 public static class SupportedTimeZones
 {
     public const string DefaultId = "Asia/Tehran";

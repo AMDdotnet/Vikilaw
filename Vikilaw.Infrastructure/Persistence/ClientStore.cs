@@ -9,10 +9,6 @@ using Vikilaw.Domain.Entities;
 
 namespace Vikilaw.Infrastructure.Persistence;
 
-/// <summary>
-/// تمام کوئری‌ها صراحتاً با LawyerId فیلتر می‌شوند (فاز ۳ از Global Query Filter استفاده نمی‌کند).
-/// هر عملیات یک DbContext کوتاه‌عمر از Factory می‌سازد.
-/// </summary>
 internal sealed class ClientStore(IDbContextFactory<AppDbContext> dbContextFactory) : IClientStore
 {
     private const string ActiveNationalIdIndexName = "UX_Clients_LawyerId_NationalId_Active";
@@ -38,7 +34,6 @@ internal sealed class ClientStore(IDbContextFactory<AppDbContext> dbContextFacto
 
         if (!string.IsNullOrWhiteSpace(searchText))
         {
-            // هر کلمه باید در نام، نام خانوادگی یا شماره‌ی تماس بیاید (AND بین کلمات).
             var tokens = searchText
                 .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Take(ClientRules.MaxSearchTokens);
@@ -205,9 +200,6 @@ internal sealed class ClientStore(IDbContextFactory<AppDbContext> dbContextFacto
             ConstraintName: ActiveNationalIdIndexName,
         };
 
-    /// <summary>
-    /// کاراکترهای ویژه‌ی LIKE (% _ \) را escape می‌کند تا ورودی کاربر به‌عنوان متن ساده جست‌وجو شود.
-    /// </summary>
     private static string EscapeLikePattern(string value) =>
         value
             .Replace("\\", "\\\\", StringComparison.Ordinal)

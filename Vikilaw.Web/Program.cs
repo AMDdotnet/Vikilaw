@@ -11,7 +11,6 @@ using Vikilaw.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Blazor Web App (Global Interactive Server)
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -43,8 +42,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// Rate limiting: فقط روی POST صفحات Login و Register (بخش ۱۳.۱ مستند Instructions).
-// پشت Reverse Proxy باید ForwardedHeaders پیکربندی شود تا IP واقعی کلاینت دیده شود (فاز استقرار).
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -105,7 +102,6 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Endpoint خروج (Logout) که صفحه‌های Identity به آن نیاز دارند.
 app.MapAdditionalIdentityEndpoints();
 
 app.Run();

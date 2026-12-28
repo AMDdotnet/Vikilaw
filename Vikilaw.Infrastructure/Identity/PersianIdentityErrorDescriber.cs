@@ -2,9 +2,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Vikilaw.Infrastructure.Identity;
 
-/// <summary>
-/// پیام‌های فارسی برای خطاهای رایج ASP.NET Core Identity.
-/// </summary>
 public sealed class PersianIdentityErrorDescriber : IdentityErrorDescriber
 {
     public override IdentityError DefaultError() =>

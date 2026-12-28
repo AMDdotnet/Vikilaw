@@ -8,11 +8,6 @@ using Vikilaw.Domain.Entities;
 
 namespace Vikilaw.Infrastructure.Identity;
 
-/// <summary>
-/// حساب Identity و پروفایل Lawyer را در یک SaveChanges (یک تراکنش دیتابیس) ذخیره می‌کند:
-/// Lawyer به‌صورت Navigation به ApplicationUser وصل می‌شود و UserManager.CreateAsync
-/// هر دو را با هم Insert می‌کند؛ پس حساب بدون پروفایل ساخته نمی‌شود.
-/// </summary>
 internal sealed class LawyerRegistrar(
     UserManager<ApplicationUser> userManager,
     TimeProvider timeProvider,
@@ -24,7 +19,6 @@ internal sealed class LawyerRegistrar(
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // Shared Primary Key: شناسه‌ی Lawyer دقیقاً برابر شناسه‌ی حساب Identity است.
         var id = Guid.CreateVersion7();
 
         var user = new ApplicationUser
@@ -57,8 +51,6 @@ internal sealed class LawyerRegistrar(
         }
         catch (DbUpdateException exception)
         {
-            // مثلاً ثبت‌نام همزمان با یک ایمیل که از بررسی UserValidator رد شده و به Unique Index خورده است.
-            // اطلاعات ورودی (ایمیل، رمز) عمداً لاگ نمی‌شود.
             logger.LogWarning(exception, "Lawyer registration failed while saving to the database.");
 
             return Result<Guid>.Failure("ثبت‌نام انجام نشد. اگر قبلاً با این ایمیل ثبت‌نام کرده‌اید وارد شوید، در غیر این صورت دوباره تلاش کنید.");

@@ -29,8 +29,6 @@ public sealed class CreateClientCommandHandler(
 
         try
         {
-            // تکراری‌بودن کد ملی فقط با Unique Index دیتابیس تشخیص داده می‌شود؛
-            // بررسی جداگانه پیش از ذخیره در شرایط رقابتی (دو درخواست همزمان) قابل اتکا نیست.
             var clientId = await store.AddAsync(lawyerId, data, timeProvider.GetUtcNow(), cancellationToken);
 
             return Result<Guid>.Success(clientId);

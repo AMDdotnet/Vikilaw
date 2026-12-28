@@ -1,15 +1,11 @@
 namespace Vikilaw.Application.Clients;
 
-/// <summary>
-/// محدودیت‌های فیلدهای موکل. مقادیر طولی با ClientConfiguration در Infrastructure هماهنگ است.
-/// </summary>
 public static class ClientRules
 {
     public const int NameMaxLength = 50;
 
     public const int NationalIdLength = 10;
 
-    /// <summary>سقف طول ورودی خام شماره‌ی تماس (پیش از حذف فاصله و خط تیره).</summary>
     public const int PhoneRawMaxLength = 50;
 
     public const int PhoneMinDigits = 7;
