@@ -1,0 +1,163 @@
+@if (Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">
+            @foreach (var error in Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<EditForm id="matterForm" Model="Model" OnValidSubmit="HandleValidSubmitAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" role="alert" />
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label for="internalNumber" class="form-label">شماره‌ی داخلی <span class="text-danger">*</span></label>
+            <InputText id="internalNumber" @bind-Value="Model.InternalNumber" class="form-control" dir="ltr" autocomplete="off" />
+            <ValidationMessage For="() => Model.InternalNumber" class="text-danger" />
+        </div>
+
+        <div class="col-md-4">
+            <label for="courtCaseNumber" class="form-label">شماره‌ی پرونده‌ی قضایی</label>
+            <InputText id="courtCaseNumber" @bind-Value="Model.CourtCaseNumber" class="form-control" dir="ltr" autocomplete="off" />
+            <ValidationMessage For="() => Model.CourtCaseNumber" class="text-danger" />
+        </div>
+
+        <div class="col-md-4">
+            <label for="status" class="form-label">وضعیت</label>
+            <InputSelect id="status" @bind-Value="Model.Status" class="form-select">
+                @foreach (var status in MatterStatusDisplay.All)
+                {
+                    <option value="@status">@MatterStatusDisplay.ToPersian(status)</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="col-12">
+            <label for="title" class="form-label">عنوان <span class="text-danger">*</span></label>
+            <InputText id="title" @bind-Value="Model.Title" class="form-control" dir="rtl" autocomplete="off" />
+            <ValidationMessage For="() => Model.Title" class="text-danger" />
+        </div>
+
+        <div class="col-12">
+            <label for="subject" class="form-label">موضوع</label>
+            <InputText id="subject" @bind-Value="Model.Subject" class="form-control" dir="rtl" autocomplete="off" />
+            <ValidationMessage For="() => Model.Subject" class="text-danger" />
+        </div>
+
+        <div class="col-12">
+            <label for="description" class="form-label">شرح پرونده</label>
+            <InputTextArea id="description" @bind-Value="Model.Description" class="form-control" dir="rtl" rows="5" />
+            <ValidationMessage For="() => Model.Description" class="text-danger" />
+        </div>
+    </div>
+</EditForm>
+
+<h2 class="h5 mt-4">موکلان پرونده <span class="text-danger">*</span></h2>
+
+@if (Model.Clients.Count == 0)
+{
+    <p class="text-muted">هنوز موکلی انتخاب نشده است. هر پرونده باید حداقل یک موکل داشته باشد.</p>
+}
+else
+{
+    <div class="list-group mb-3">
+        @foreach (var item in Model.Clients)
+        {
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>
+                        <a href="@($"/clients/{item.ClientId}")" target="_blank" rel="noopener">@item.DisplayName</a>
+                        <span class="text-muted ms-2" dir="ltr">@item.NationalId</span>
+                        @if (item.IsClientArchived)
+                        {
+                            <span class="badge text-bg-secondary ms-1">موکل بایگانی‌شده</span>
+                        }
+                    </span>
+                    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => RemoveClient(item)">حذف از پرونده</button>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control form-control-sm" dir="rtl"
+                               maxlength="@MatterRules.RoleInMatterMaxLength"
+                               placeholder="نقش در پرونده (مثلاً خواهان)"
+                               aria-label="نقش در پرونده"
+                               @bind="item.RoleInMatter" />
+                    </div>
+                    <div class="col-md-8">
+                        <input type="text" class="form-control form-control-sm" dir="rtl"
+                               maxlength="@MatterRules.LinkNotesMaxLength"
+                               placeholder="یادداشت درباره‌ی این موکل در پرونده"
+                               aria-label="یادداشت موکل در پرونده"
+                               @bind="item.Notes" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<ClientPicker ExcludedIds="selectedIds" OnPicked="AddClient" />
+
+<div class="mt-4 d-flex gap-2">
+    <button type="submit" form="matterForm" class="btn btn-primary" disabled="@IsSubmitting">
+        @(IsSubmitting ? "در حال ذخیره..." : SubmitText)
+    </button>
+    <a class="btn btn-outline-secondary" href="@CancelHref">انصراف</a>
+</div>
+
+@code {
+    private IReadOnlyCollection<Guid> selectedIds = [];
+
+    [Parameter, EditorRequired]
+    public MatterFormModel Model { get; set; } = default!;
+
+    [Parameter]
+    public string SubmitText { get; set; } = "ذخیره";
+
+    [Parameter, EditorRequired]
+    public string CancelHref { get; set; } = "/matters";
+
+    [Parameter]
+    public bool IsSubmitting { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Errors { get; set; } = [];
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+
+    protected override void OnParametersSet() => RefreshSelectedIds();
+
+    private Task HandleValidSubmitAsync() => OnSubmit.InvokeAsync();
+
+    private void AddClient(ClientListItemDto client)
+    {
+        if (Model.Clients.Any(x => x.ClientId == client.Id))
+        {
+            return;
+        }
+
+        Model.Clients.Add(new MatterClientFormItem
+        {
+            ClientId = client.Id,
+            DisplayName = $"{client.FirstName} {client.LastName}",
+            NationalId = client.NationalId,
+            IsClientArchived = client.IsArchived,
+        });
+
+        RefreshSelectedIds();
+    }
+
+    private void RemoveClient(MatterClientFormItem item)
+    {
+        Model.Clients.Remove(item);
+        RefreshSelectedIds();
+    }
+
+    private void RefreshSelectedIds() => selectedIds = Model.Clients.Select(x => x.ClientId).ToList();
+}

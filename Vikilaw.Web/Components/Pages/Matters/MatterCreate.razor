@@ -1,0 +1,75 @@
+@page "/matters/new"
+@attribute [Authorize]
+
+@inject CreateMatterCommandHandler CreateMatter
+@inject GetClientByIdQueryHandler GetClient
+@inject NavigationManager NavigationManager
+
+<PageTitle>ثبت پرونده‌ی جدید</PageTitle>
+
+<h1>ثبت پرونده‌ی جدید</h1>
+
+<MatterForm Model="model"
+            SubmitText="ثبت پرونده"
+            CancelHref="/matters"
+            IsSubmitting="isSubmitting"
+            Errors="errors"
+            OnSubmit="SubmitAsync" />
+
+@code {
+    private readonly MatterFormModel model = new();
+    private IReadOnlyList<string> errors = [];
+    private bool isSubmitting;
+
+    // با ?clientId=... از صفحه‌ی موکل، آن موکل از ابتدا انتخاب می‌شود.
+    [SupplyParameterFromQuery(Name = "clientId")]
+    public Guid? ClientId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (ClientId is not { } clientId)
+        {
+            return;
+        }
+
+        var result = await GetClient.HandleAsync(new GetClientByIdQuery(clientId));
+
+        if (result.Succeeded && result.Value is { IsArchived: false } client)
+        {
+            model.Clients.Add(new MatterClientFormItem
+            {
+                ClientId = client.Id,
+                DisplayName = $"{client.FirstName} {client.LastName}",
+                NationalId = client.NationalId,
+            });
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (isSubmitting)
+        {
+            return;
+        }
+
+        isSubmitting = true;
+        errors = [];
+
+        try
+        {
+            var result = await CreateMatter.HandleAsync(model.ToCreateCommand());
+
+            if (result.Succeeded)
+            {
+                NavigationManager.NavigateTo($"/matters/{result.Value}");
+                return;
+            }
+
+            errors = result.Errors;
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+}

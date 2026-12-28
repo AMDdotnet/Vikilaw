@@ -1,0 +1,90 @@
+@page "/matters/{MatterId:guid}/edit"
+@attribute [Authorize]
+
+@inject GetMatterByIdQueryHandler GetMatter
+@inject UpdateMatterCommandHandler UpdateMatter
+@inject NavigationManager NavigationManager
+
+<PageTitle>ویرایش پرونده</PageTitle>
+
+<h1>ویرایش پرونده</h1>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger" role="alert">@loadError</div>
+    <a class="btn btn-outline-secondary" href="/matters">بازگشت به فهرست پرونده‌ها</a>
+}
+else if (model is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else
+{
+    <MatterForm Model="model"
+                SubmitText="ذخیره‌ی تغییرات"
+                CancelHref="@($"/matters/{MatterId}")"
+                IsSubmitting="isSubmitting"
+                Errors="errors"
+                OnSubmit="SubmitAsync" />
+}
+
+@code {
+    [Parameter]
+    public Guid MatterId { get; set; }
+
+    private MatterFormModel? model;
+    private string? loadError;
+    private IReadOnlyList<string> errors = [];
+    private bool isSubmitting;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        model = null;
+        loadError = null;
+        errors = [];
+
+        var result = await GetMatter.HandleAsync(new GetMatterByIdQuery(MatterId));
+
+        if (!result.Succeeded || result.Value is not { } matter)
+        {
+            loadError = string.Join(" ", result.Errors);
+            return;
+        }
+
+        if (matter.IsArchived)
+        {
+            loadError = "پرونده‌ی بایگانی‌شده قابل ویرایش نیست. ابتدا آن را از بایگانی خارج کنید.";
+            return;
+        }
+
+        model = MatterFormModel.From(matter);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (isSubmitting || model is null)
+        {
+            return;
+        }
+
+        isSubmitting = true;
+        errors = [];
+
+        try
+        {
+            var result = await UpdateMatter.HandleAsync(model.ToUpdateCommand(MatterId));
+
+            if (result.Succeeded)
+            {
+                NavigationManager.NavigateTo($"/matters/{MatterId}");
+                return;
+            }
+
+            errors = result.Errors;
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+}

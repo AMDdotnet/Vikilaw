@@ -3,6 +3,7 @@
 
 @inject GetClientByIdQueryHandler GetClient
 @inject ArchiveClientCommandHandler ArchiveClient
+@inject GetMattersQueryHandler GetMatters
 @inject PersianDateFormatter DateFormatter
 
 <PageTitle>مشخصات موکل</PageTitle>
@@ -98,6 +99,73 @@ else
             <button type="button" class="btn btn-outline-secondary" disabled="@isArchiving" @onclick="() => confirmingArchive = false">انصراف</button>
         </div>
     }
+
+    <hr class="my-4" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h5 mb-0">پرونده‌های موکل</h2>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="form-check mb-0">
+                <input id="showArchivedMatters" type="checkbox" class="form-check-input"
+                       @bind="showArchivedMatters" @bind:after="LoadMattersAsync" />
+                <label for="showArchivedMatters" class="form-check-label">نمایش بایگانی‌شده‌ها</label>
+            </div>
+            @if (!client.IsArchived)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="@($"/matters/new?clientId={ClientId}")">ثبت پرونده‌ی جدید</a>
+            }
+        </div>
+    </div>
+
+    if (mattersError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@mattersError</div>
+    }
+    else if (matters is null)
+    {
+        <p>در حال بارگذاری پرونده‌ها...</p>
+    }
+    else if (matters.TotalCount == 0)
+    {
+        <p class="text-muted">پرونده‌ای برای این موکل ثبت نشده است.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>شماره‌ی داخلی</th>
+                        <th>عنوان</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ ایجاد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var matter in matters.Items)
+                    {
+                        <tr>
+                            <td><span dir="ltr">@matter.InternalNumber</span></td>
+                            <td>
+                                <a href="@($"/matters/{matter.Id}")">@matter.Title</a>
+                                @if (matter.IsArchived)
+                                {
+                                    <span class="badge text-bg-dark ms-1">بایگانی‌شده</span>
+                                }
+                            </td>
+                            <td><span class="badge @MatterStatusDisplay.BadgeClass(matter.Status)">@MatterStatusDisplay.ToPersian(matter.Status)</span></td>
+                            <td>@DateFormatter.Format(matter.CreatedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        if (matters.TotalCount > matters.Items.Count)
+        {
+            <a href="@($"/matters?clientId={ClientId}")">مشاهده‌ی همه‌ی پرونده‌های این موکل (@PersianDigits.From(matters.TotalCount))</a>
+        }
+    }
 }
 
 @code {
@@ -109,6 +177,11 @@ else
     private string? actionError;
     private bool confirmingArchive;
     private bool isArchiving;
+
+    private const int MattersPageSize = 20;
+    private bool showArchivedMatters;
+    private PagedResult<MatterListItemDto>? matters;
+    private string? mattersError;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -126,10 +199,35 @@ else
         if (result.Succeeded && result.Value is { } details)
         {
             client = details;
+            await LoadMattersAsync();
         }
         else
         {
             loadError = string.Join(" ", result.Errors);
+        }
+    }
+
+    private async Task LoadMattersAsync()
+    {
+        mattersError = null;
+
+        var result = await GetMatters.HandleAsync(new GetMattersQuery(
+            null,
+            null,
+            ClientId,
+            null,
+            null,
+            showArchivedMatters,
+            1,
+            MattersPageSize));
+
+        if (result.Succeeded && result.Value is { } paged)
+        {
+            matters = paged;
+        }
+        else
+        {
+            mattersError = string.Join(" ", result.Errors);
         }
     }
 

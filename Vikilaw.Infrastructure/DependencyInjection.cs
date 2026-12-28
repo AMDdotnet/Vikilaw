@@ -60,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<ILawyerRegistrar, LawyerRegistrar>();
         services.AddScoped<ILawyerProfileStore, LawyerProfileStore>();
         services.AddScoped<IClientStore, ClientStore>();
+        services.AddScoped<IMatterStore, MatterStore>();
 
         return services;
     }
