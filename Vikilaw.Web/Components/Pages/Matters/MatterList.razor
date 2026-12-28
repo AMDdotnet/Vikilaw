@@ -1,0 +1,270 @@
+@page "/matters"
+@attribute [Authorize]
+
+@inject GetMattersQueryHandler GetMatters
+@inject GetClientByIdQueryHandler GetClient
+@inject PersianDateFormatter DateFormatter
+
+<PageTitle>پرونده‌ها</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">پرونده‌ها</h1>
+    <a class="btn btn-primary" href="/matters/new">ثبت پرونده‌ی جدید</a>
+</div>
+
+<form class="row g-2 align-items-end mb-2" @onsubmit="SearchAsync">
+    <div class="col-12 col-md-6">
+        <label for="matterSearch" class="form-label mb-1">جست‌وجو</label>
+        <input id="matterSearch" type="search" class="form-control" dir="rtl"
+               maxlength="@MatterRules.SearchTextMaxLength"
+               placeholder="عنوان، شماره‌ی داخلی، شماره‌ی قضایی یا موضوع"
+               @bind="searchText" @bind:event="oninput" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="matterStatus" class="form-label mb-1">وضعیت</label>
+        <select id="matterStatus" class="form-select" @bind="statusFilter">
+            <option value="">همه</option>
+            @foreach (var status in MatterStatusDisplay.All)
+            {
+                <option value="@((int)status)">@MatterStatusDisplay.ToPersian(status)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="createdFrom" class="form-label mb-1">ایجاد از تاریخ</label>
+        <input id="createdFrom" type="date" class="form-control" dir="ltr" @bind="createdFrom" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="createdTo" class="form-label mb-1">تا تاریخ</label>
+        <input id="createdTo" type="date" class="form-control" dir="ltr" @bind="createdTo" />
+    </div>
+    <div class="col-auto">
+        <div class="form-check">
+            <input id="includeArchivedMatters" type="checkbox" class="form-check-input" @bind="includeArchived" />
+            <label for="includeArchivedMatters" class="form-check-label">نمایش بایگانی‌شده‌ها</label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary" disabled="@isLoading">جست‌وجو</button>
+    </div>
+</form>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    @if (filterClientId is not null)
+    {
+        <span class="badge text-bg-info">موکل: @filterClientName</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ClearClientFilterAsync">حذف فیلتر موکل</button>
+    }
+    else
+    {
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => showClientPicker = !showClientPicker">
+            فیلتر بر اساس موکل
+        </button>
+    }
+</div>
+
+@if (showClientPicker && filterClientId is null)
+{
+    <ClientPicker Label="انتخاب موکل برای فیلتر" OnPicked="SetClientFilterAsync" />
+}
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+else if (isLoading && result is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else if (result is not null)
+{
+    if (result.TotalCount == 0)
+    {
+        <p class="text-muted">پرونده‌ای پیدا نشد.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>شماره‌ی داخلی</th>
+                        <th>عنوان</th>
+                        <th>موکلان</th>
+                        <th>شماره‌ی قضایی</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ ایجاد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in result.Items)
+                    {
+                        <tr>
+                            <td><span dir="ltr">@item.InternalNumber</span></td>
+                            <td>
+                                <a href="@($"/matters/{item.Id}")">@item.Title</a>
+                                @if (item.IsArchived)
+                                {
+                                    <span class="badge text-bg-dark ms-1">بایگانی‌شده</span>
+                                }
+                            </td>
+                            <td>@string.Join("، ", item.ClientNames)</td>
+                            <td>
+                                @if (string.IsNullOrEmpty(item.CourtCaseNumber)) { <span class="text-muted">—</span> }
+                                else { <span dir="ltr">@item.CourtCaseNumber</span> }
+                            </td>
+                            <td><span class="badge @MatterStatusDisplay.BadgeClass(item.Status)">@MatterStatusDisplay.ToPersian(item.Status)</span></td>
+                            <td>@DateFormatter.Format(item.CreatedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        if (result.TotalPages > 1)
+        {
+            <nav aria-label="صفحه‌بندی">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                            disabled="@(isLoading || result.Page <= 1)" @onclick="PreviousPageAsync">قبلی</button>
+                    <span>صفحه‌ی @PersianDigits.From(result.Page) از @PersianDigits.From(result.TotalPages)</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                            disabled="@(isLoading || result.Page >= result.TotalPages)" @onclick="NextPageAsync">بعدی</button>
+                    <span class="text-muted ms-2">(@PersianDigits.From(result.TotalCount) پرونده)</span>
+                </div>
+            </nav>
+        }
+    }
+}
+
+@code {
+    private string? searchText;
+    private string statusFilter = string.Empty;
+    private DateOnly? createdFrom;
+    private DateOnly? createdTo;
+    private bool includeArchived;
+    private int page = 1;
+
+    private Guid? filterClientId;
+    private string? filterClientName;
+    private bool showClientPicker;
+
+    private bool initialized;
+    private Guid? lastQueryClientId;
+
+    private bool isLoading;
+    private string? errorMessage;
+    private PagedResult<MatterListItemDto>? result;
+
+    // با ?clientId=... (لینک از صفحه‌ی موکل) فیلتر موکل از ابتدا فعال می‌شود.
+    [SupplyParameterFromQuery(Name = "clientId")]
+    public Guid? ClientId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (initialized && ClientId == lastQueryClientId)
+        {
+            return;
+        }
+
+        if (!initialized)
+        {
+            await DateFormatter.EnsureLoadedAsync();
+        }
+
+        initialized = true;
+        lastQueryClientId = ClientId;
+        page = 1;
+
+        filterClientId = null;
+        filterClientName = null;
+
+        if (ClientId is { } clientId)
+        {
+            var client = await GetClient.HandleAsync(new GetClientByIdQuery(clientId));
+
+            if (client.Succeeded && client.Value is { } details)
+            {
+                filterClientId = details.Id;
+                filterClientName = $"{details.FirstName} {details.LastName}";
+            }
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task SetClientFilterAsync(ClientListItemDto client)
+    {
+        filterClientId = client.Id;
+        filterClientName = $"{client.FirstName} {client.LastName}";
+        showClientPicker = false;
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task ClearClientFilterAsync()
+    {
+        filterClientId = null;
+        filterClientName = null;
+        page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (page > 1)
+        {
+            page--;
+            await LoadAsync();
+        }
+    }
+
+    private async Task NextPageAsync()
+    {
+        page++;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            MatterStatus? status = int.TryParse(statusFilter, out var statusValue)
+                                   && Enum.IsDefined(typeof(MatterStatus), statusValue)
+                ? (MatterStatus)statusValue
+                : null;
+
+            var response = await GetMatters.HandleAsync(new GetMattersQuery(
+                searchText,
+                status,
+                filterClientId,
+                createdFrom,
+                createdTo,
+                includeArchived,
+                page,
+                MatterRules.DefaultPageSize));
+
+            if (response.Succeeded && response.Value is { } paged)
+            {
+                result = paged;
+            }
+            else
+            {
+                errorMessage = string.Join(" ", response.Errors);
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

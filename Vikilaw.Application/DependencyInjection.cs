@@ -4,6 +4,9 @@ using Vikilaw.Application.Clients.Commands;
 using Vikilaw.Application.Clients.Queries;
 using Vikilaw.Application.Clients.Validators;
 using Vikilaw.Application.Identity.Commands;
+using Vikilaw.Application.Matters.Commands;
+using Vikilaw.Application.Matters.Queries;
+using Vikilaw.Application.Matters.Validators;
 using Vikilaw.Application.Identity.Queries;
 using Vikilaw.Application.Identity.Validators;
 
@@ -20,6 +23,10 @@ public static class DependencyInjection
         services.AddSingleton<IValidator<UpdateClientCommand>, UpdateClientCommandValidator>();
         services.AddSingleton<IValidator<GetClientsQuery>, GetClientsQueryValidator>();
 
+        services.AddSingleton<IValidator<CreateMatterCommand>, CreateMatterCommandValidator>();
+        services.AddSingleton<IValidator<UpdateMatterCommand>, UpdateMatterCommandValidator>();
+        services.AddSingleton<IValidator<GetMattersQuery>, GetMattersQueryValidator>();
+
         services.AddScoped<RegisterLawyerCommandHandler>();
         services.AddScoped<UpdateLawyerProfileCommandHandler>();
         services.AddScoped<GetLawyerProfileQueryHandler>();
@@ -29,6 +36,13 @@ public static class DependencyInjection
         services.AddScoped<ArchiveClientCommandHandler>();
         services.AddScoped<GetClientByIdQueryHandler>();
         services.AddScoped<GetClientsQueryHandler>();
+
+        services.AddScoped<CreateMatterCommandHandler>();
+        services.AddScoped<UpdateMatterCommandHandler>();
+        services.AddScoped<ArchiveMatterCommandHandler>();
+        services.AddScoped<UnarchiveMatterCommandHandler>();
+        services.AddScoped<GetMatterByIdQueryHandler>();
+        services.AddScoped<GetMattersQueryHandler>();
 
         return services;
     }

@@ -1,0 +1,103 @@
+@inject GetClientsQueryHandler GetClients
+
+<div class="card card-body mb-3">
+    <label for="clientPickerSearch" class="form-label">@Label</label>
+
+    <div class="input-group mb-2">
+        <input id="clientPickerSearch" type="search" class="form-control" dir="rtl"
+               maxlength="@ClientRules.SearchTextMaxLength"
+               placeholder="جست‌وجو با نام، نام خانوادگی یا شماره‌ی تماس"
+               @bind="searchText" @bind:event="oninput" @onkeydown="OnKeyDownAsync" />
+        <button type="button" class="btn btn-outline-primary" disabled="@isLoading" @onclick="SearchAsync">جست‌وجو</button>
+    </div>
+
+    @if (errorMessage is not null)
+    {
+        <div class="alert alert-danger mb-0" role="alert">@errorMessage</div>
+    }
+    else if (result is not null)
+    {
+        var candidates = result.Items.Where(x => !ExcludedIds.Contains(x.Id)).ToList();
+
+        if (candidates.Count == 0)
+        {
+            <p class="text-muted mb-0">موکل فعالِ قابل افزودن پیدا نشد.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var item in candidates)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            @item.FirstName @item.LastName
+                            <span class="text-muted ms-2" dir="ltr">@item.NationalId</span>
+                        </span>
+                        <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => PickAsync(item)">افزودن</button>
+                    </li>
+                }
+            </ul>
+
+            if (result.TotalCount > result.Items.Count)
+            {
+                <p class="text-muted small mt-2 mb-0">فقط بخشی از نتایج نمایش داده شده است؛ جست‌وجو را دقیق‌تر کنید.</p>
+            }
+        }
+    }
+</div>
+
+@code {
+    private const int PickerPageSize = 8;
+
+    private string? searchText;
+    private bool isLoading;
+    private string? errorMessage;
+    private PagedResult<ClientListItemDto>? result;
+
+    [Parameter]
+    public string Label { get; set; } = "افزودن موکل";
+
+    [Parameter]
+    public IReadOnlyCollection<Guid> ExcludedIds { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public EventCallback<ClientListItemDto> OnPicked { get; set; }
+
+    protected override Task OnInitializedAsync() => SearchAsync();
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchAsync();
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            // فقط موکلان فعال قابل انتخاب‌اند (IncludeArchived = false).
+            var response = await GetClients.HandleAsync(
+                new GetClientsQuery(searchText, false, 1, PickerPageSize));
+
+            if (response.Succeeded && response.Value is { } paged)
+            {
+                result = paged;
+            }
+            else
+            {
+                errorMessage = string.Join(" ", response.Errors);
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private Task PickAsync(ClientListItemDto item) => OnPicked.InvokeAsync(item);
+}

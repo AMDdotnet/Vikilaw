@@ -1,0 +1,234 @@
+@page "/matters/{MatterId:guid}"
+@attribute [Authorize]
+
+@inject GetMatterByIdQueryHandler GetMatter
+@inject ArchiveMatterCommandHandler ArchiveMatter
+@inject UnarchiveMatterCommandHandler UnarchiveMatter
+@inject PersianDateFormatter DateFormatter
+
+<PageTitle>مشخصات پرونده</PageTitle>
+
+@if (loadError is not null)
+{
+    <div class="alert alert-danger" role="alert">@loadError</div>
+    <a class="btn btn-outline-secondary" href="/matters">بازگشت به فهرست پرونده‌ها</a>
+}
+else if (matter is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else
+{
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="mb-0">@matter.Title</h1>
+        <span class="badge @MatterStatusDisplay.BadgeClass(matter.Status)">@MatterStatusDisplay.ToPersian(matter.Status)</span>
+        @if (matter.IsArchived)
+        {
+            <span class="badge text-bg-dark">بایگانی‌شده</span>
+        }
+    </div>
+
+    @if (actionError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@actionError</div>
+    }
+
+    <dl class="row">
+        <dt class="col-sm-3">شماره‌ی داخلی</dt>
+        <dd class="col-sm-9"><span dir="ltr">@matter.InternalNumber</span></dd>
+
+        <dt class="col-sm-3">شماره‌ی پرونده‌ی قضایی</dt>
+        <dd class="col-sm-9">
+            @if (string.IsNullOrEmpty(matter.CourtCaseNumber)) { <span class="text-muted">—</span> }
+            else { <span dir="ltr">@matter.CourtCaseNumber</span> }
+        </dd>
+
+        <dt class="col-sm-3">موضوع</dt>
+        <dd class="col-sm-9">
+            @if (string.IsNullOrEmpty(matter.Subject)) { <span class="text-muted">—</span> }
+            else { <span>@matter.Subject</span> }
+        </dd>
+
+        <dt class="col-sm-3">شرح</dt>
+        <dd class="col-sm-9" style="white-space: pre-wrap;">
+            @if (string.IsNullOrEmpty(matter.Description)) { <span class="text-muted">—</span> }
+            else { <span>@matter.Description</span> }
+        </dd>
+
+        <dt class="col-sm-3">تاریخ ایجاد</dt>
+        <dd class="col-sm-9">@DateFormatter.Format(matter.CreatedAtUtc)</dd>
+
+        @if (matter.ClosedAtUtc is { } closedAtUtc)
+        {
+            <dt class="col-sm-3">تاریخ بسته‌شدن</dt>
+            <dd class="col-sm-9">@DateFormatter.Format(closedAtUtc)</dd>
+        }
+
+        @if (matter.UpdatedAtUtc is { } updatedAtUtc)
+        {
+            <dt class="col-sm-3">آخرین تغییر</dt>
+            <dd class="col-sm-9">@DateFormatter.Format(updatedAtUtc)</dd>
+        }
+
+        @if (matter.ArchivedAtUtc is { } archivedAtUtc)
+        {
+            <dt class="col-sm-3">تاریخ بایگانی</dt>
+            <dd class="col-sm-9">@DateFormatter.Format(archivedAtUtc)</dd>
+        }
+    </dl>
+
+    <h2 class="h5">موکلان</h2>
+    <div class="table-responsive mb-3">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>موکل</th>
+                    <th>کد ملی</th>
+                    <th>نقش در پرونده</th>
+                    <th>یادداشت</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var client in matter.Clients)
+                {
+                    <tr>
+                        <td>
+                            <a href="@($"/clients/{client.ClientId}")">@client.FirstName @client.LastName</a>
+                            @if (client.IsClientArchived)
+                            {
+                                <span class="badge text-bg-secondary ms-1">بایگانی‌شده</span>
+                            }
+                        </td>
+                        <td><span dir="ltr">@client.NationalId</span></td>
+                        <td>
+                            @if (string.IsNullOrEmpty(client.RoleInMatter)) { <span class="text-muted">—</span> }
+                            else { <span>@client.RoleInMatter</span> }
+                        </td>
+                        <td>
+                            @if (string.IsNullOrEmpty(client.Notes)) { <span class="text-muted">—</span> }
+                            else { <span>@client.Notes</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (!matter.IsArchived)
+        {
+            <a class="btn btn-primary" href="@($"/matters/{MatterId}/edit")">ویرایش</a>
+
+            if (matter.Status == MatterStatus.Closed && !confirmingArchive)
+            {
+                <button type="button" class="btn btn-outline-danger" @onclick="() => confirmingArchive = true">بایگانی</button>
+            }
+        }
+        else if (!confirmingUnarchive)
+        {
+            <button type="button" class="btn btn-outline-primary" @onclick="() => confirmingUnarchive = true">خارج‌کردن از بایگانی</button>
+        }
+        <a class="btn btn-outline-secondary" href="/matters">بازگشت به فهرست</a>
+    </div>
+
+    @if (!matter.IsArchived && matter.Status != MatterStatus.Closed)
+    {
+        <p class="text-muted small mt-2">برای بایگانی‌کردن، ابتدا وضعیت پرونده را «مختومه» کنید.</p>
+    }
+
+    @if (confirmingArchive && !matter.IsArchived)
+    {
+        <div class="alert alert-warning mt-3" role="alert">
+            <p class="mb-2">پرونده‌ی «@matter.Title» بایگانی شود؟ پرونده‌ی بایگانی‌شده از فهرست پیش‌فرض حذف می‌شود و تا زمانی که از بایگانی خارج نشود قابل ویرایش نیست.</p>
+            <button type="button" class="btn btn-danger" disabled="@isBusy" @onclick="ArchiveAsync">
+                @(isBusy ? "در حال انجام..." : "بله، بایگانی شود")
+            </button>
+            <button type="button" class="btn btn-outline-secondary" disabled="@isBusy" @onclick="() => confirmingArchive = false">انصراف</button>
+        </div>
+    }
+
+    @if (confirmingUnarchive && matter.IsArchived)
+    {
+        <div class="alert alert-warning mt-3" role="alert">
+            <p class="mb-2">پرونده‌ی «@matter.Title» از بایگانی خارج شود؟ وضعیت آن «مختومه» باقی می‌ماند و دوباره قابل ویرایش می‌شود.</p>
+            <button type="button" class="btn btn-primary" disabled="@isBusy" @onclick="UnarchiveAsync">
+                @(isBusy ? "در حال انجام..." : "بله، از بایگانی خارج شود")
+            </button>
+            <button type="button" class="btn btn-outline-secondary" disabled="@isBusy" @onclick="() => confirmingUnarchive = false">انصراف</button>
+        </div>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid MatterId { get; set; }
+
+    private MatterDetailsDto? matter;
+    private string? loadError;
+    private string? actionError;
+    private bool confirmingArchive;
+    private bool confirmingUnarchive;
+    private bool isBusy;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await DateFormatter.EnsureLoadedAsync();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        matter = null;
+        loadError = null;
+
+        var result = await GetMatter.HandleAsync(new GetMatterByIdQuery(MatterId));
+
+        if (result.Succeeded && result.Value is { } details)
+        {
+            matter = details;
+        }
+        else
+        {
+            loadError = string.Join(" ", result.Errors);
+        }
+    }
+
+    private async Task ArchiveAsync()
+    {
+        await RunActionAsync(() => ArchiveMatter.HandleAsync(new ArchiveMatterCommand(MatterId)));
+    }
+
+    private async Task UnarchiveAsync()
+    {
+        await RunActionAsync(() => UnarchiveMatter.HandleAsync(new UnarchiveMatterCommand(MatterId)));
+    }
+
+    private async Task RunActionAsync(Func<Task<Result>> action)
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+        actionError = null;
+
+        try
+        {
+            var result = await action();
+
+            if (!result.Succeeded)
+            {
+                actionError = string.Join(" ", result.Errors);
+            }
+
+            confirmingArchive = false;
+            confirmingUnarchive = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}
