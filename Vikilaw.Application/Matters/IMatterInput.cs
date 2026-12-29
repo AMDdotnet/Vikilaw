@@ -2,14 +2,13 @@ using Vikilaw.Domain.Enums;
 
 namespace Vikilaw.Application.Matters;
 
-/// <summary>موکلِ متصل به پرونده در ورودی ثبت/ویرایش. LawyerId عمداً وجود ندارد.</summary>
 public sealed record MatterClientInput(Guid ClientId, string? RoleInMatter, string? Notes);
 
 public interface IMatterInput
 {
-    string InternalNumber { get; }
+    string ArchiveNumber { get; }
 
-    string? CourtCaseNumber { get; }
+    string CaseNumber { get; }
 
     string Title { get; }
 

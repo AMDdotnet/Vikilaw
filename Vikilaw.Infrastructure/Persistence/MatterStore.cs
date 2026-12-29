@@ -10,13 +10,9 @@ using Vikilaw.Domain.Enums;
 
 namespace Vikilaw.Infrastructure.Persistence;
 
-/// <summary>
-/// تمام کوئری‌ها صراحتاً با LawyerId فیلتر می‌شوند. ثبت/ویرایش پرونده و لینک موکلان در یک SaveChanges
-/// (یک تراکنش) انجام می‌شود تا قانون «حداقل یک موکل» هیچ‌وقت نیمه‌کاره ذخیره نشود.
-/// </summary>
 internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFactory) : IMatterStore
 {
-    private const string InternalNumberIndexName = "UX_Matters_LawyerId_InternalNumber";
+    private const string ArchiveNumberIndexName = "UX_Matters_LawyerId_ArchiveNumber";
 
     public async Task<PagedResult<MatterListItemDto>> SearchAsync(
         Guid lawyerId,
@@ -69,8 +65,8 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
 
                 query = query.Where(x =>
                     EF.Functions.ILike(x.Title, pattern, "\\")
-                    || EF.Functions.ILike(x.InternalNumber, pattern, "\\")
-                    || (x.CourtCaseNumber != null && EF.Functions.ILike(x.CourtCaseNumber, pattern, "\\"))
+                    || EF.Functions.ILike(x.ArchiveNumber, pattern, "\\")
+                    || (x.CaseNumber != null && EF.Functions.ILike(x.CaseNumber, pattern, "\\"))
                     || (x.Subject != null && EF.Functions.ILike(x.Subject, pattern, "\\")));
             }
         }
@@ -85,8 +81,8 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
             .Select(x => new
             {
                 x.Id,
-                x.InternalNumber,
-                x.CourtCaseNumber,
+                x.ArchiveNumber,
+                x.CaseNumber,
                 x.Title,
                 x.Status,
                 x.CreatedAtUtc,
@@ -119,8 +115,8 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
         var items = rows
             .Select(x => new MatterListItemDto(
                 x.Id,
-                x.InternalNumber,
-                x.CourtCaseNumber,
+                x.ArchiveNumber,
+                x.CaseNumber,
                 x.Title,
                 x.Status,
                 x.CreatedAtUtc,
@@ -166,8 +162,8 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
 
         return new MatterDetailsDto(
             matter.Id,
-            matter.InternalNumber,
-            matter.CourtCaseNumber,
+            matter.ArchiveNumber,
+            matter.CaseNumber,
             matter.Title,
             matter.Subject,
             matter.Description,
@@ -195,8 +191,8 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
         {
             Id = Guid.CreateVersion7(),
             LawyerId = lawyerId,
-            InternalNumber = data.InternalNumber,
-            CourtCaseNumber = data.CourtCaseNumber,
+            ArchiveNumber = data.ArchiveNumber,
+            CaseNumber = data.CaseNumber,
             Title = data.Title,
             Subject = data.Subject,
             Description = data.Description,
@@ -252,7 +248,6 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
 
         var existingByClientId = existingLinks.ToDictionary(x => x.ClientId);
 
-        // لینک‌های موجود (حتی اگر موکل بایگانی شده باشد) حفظ می‌شوند؛ فقط موکلان «تازه» باید فعال باشند.
         var newClientIds = data.Clients
             .Select(x => x.ClientId)
             .Where(id => !existingByClientId.ContainsKey(id))
@@ -288,14 +283,13 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
             }
         }
 
-        matter.InternalNumber = data.InternalNumber;
-        matter.CourtCaseNumber = data.CourtCaseNumber;
+        matter.ArchiveNumber = data.ArchiveNumber;
+        matter.CaseNumber = data.CaseNumber;
         matter.Title = data.Title;
         matter.Subject = data.Subject;
         matter.Description = data.Description;
         matter.UpdatedAtUtc = updatedAtUtc;
 
-        // تاریخ بسته‌شدن خودکار است: با «مختومه» شدن ثبت می‌شود و اگر از مختومه خارج شود پاک می‌شود.
         if (data.Status == MatterStatus.Closed)
         {
             matter.ClosedAtUtc ??= updatedAtUtc;
@@ -369,7 +363,6 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
         return affectedRows == 1;
     }
 
-    /// <summary>همه‌ی شناسه‌ها باید موکل فعالِ همین وکیل باشند؛ در غیر این صورت InvalidMatterClientsException.</summary>
     private static async Task EnsureClientsAreAssignableAsync(
         AppDbContext dbContext,
         Guid lawyerId,
@@ -400,17 +393,17 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
         {
             await dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (IsInternalNumberViolation(exception))
+        catch (DbUpdateException exception) when (IsArchiveNumberViolation(exception))
         {
-            throw new DuplicateInternalNumberException(exception);
+            throw new DuplicateArchiveNumberException(exception);
         }
     }
 
-    private static bool IsInternalNumberViolation(DbUpdateException exception) =>
+    private static bool IsArchiveNumberViolation(DbUpdateException exception) =>
         exception.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation,
-            ConstraintName: InternalNumberIndexName,
+            ConstraintName: ArchiveNumberIndexName,
         };
 
     private static string EscapeLikePattern(string value) =>

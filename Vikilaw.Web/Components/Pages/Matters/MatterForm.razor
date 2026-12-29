@@ -16,15 +16,15 @@
 
     <div class="row g-3">
         <div class="col-md-4">
-            <label for="internalNumber" class="form-label">شماره‌ی داخلی <span class="text-danger">*</span></label>
-            <InputText id="internalNumber" @bind-Value="Model.InternalNumber" class="form-control" dir="ltr" autocomplete="off" />
-            <ValidationMessage For="() => Model.InternalNumber" class="text-danger" />
+            <label for="ArchivNumber" class="form-label">شماره بایگانی <span class="text-danger">*</span></label>
+            <InputText id="ArchivNumber" @bind-Value="Model.ArchiveNumber" class="form-control" dir="ltr" autocomplete="off" />
+            <ValidationMessage For="() => Model.ArchiveNumber" class="text-danger" />
         </div>
 
         <div class="col-md-4">
-            <label for="courtCaseNumber" class="form-label">شماره‌ی پرونده‌ی قضایی</label>
-            <InputText id="courtCaseNumber" @bind-Value="Model.CourtCaseNumber" class="form-control" dir="ltr" autocomplete="off" />
-            <ValidationMessage For="() => Model.CourtCaseNumber" class="text-danger" />
+            <label for="courtCaseNumber" class="form-label">شماره پرونده <span class="text-danger">*</span></label>
+            <InputText id="courtCaseNumber" @bind-Value="Model.CaseNumber" class="form-control" dir="ltr" autocomplete="off" />
+            <ValidationMessage For="() => Model.CaseNumber" class="text-danger" />
         </div>
 
         <div class="col-md-4">

@@ -13,8 +13,8 @@ public sealed record MatterClientDto(
 
 public sealed record MatterDetailsDto(
     Guid Id,
-    string InternalNumber,
-    string? CourtCaseNumber,
+    string ArchiveNumber,
+    string CaseNumber,
     string Title,
     string? Subject,
     string? Description,

@@ -3,8 +3,8 @@ using Vikilaw.Domain.Enums;
 namespace Vikilaw.Application.Matters.Commands;
 
 public sealed record CreateMatterCommand(
-    string InternalNumber,
-    string? CourtCaseNumber,
+    string ArchiveNumber,
+    string CaseNumber,
     string Title,
     string? Subject,
     string? Description,

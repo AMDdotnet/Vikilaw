@@ -36,7 +36,6 @@ public interface IClientStore
         DateTimeOffset updatedAtUtc,
         CancellationToken cancellationToken = default);
 
-    /// <returns>True, only if this lawyer's active client is archived right now.</returns>
     Task<bool> ArchiveAsync(
         Guid lawyerId,
         Guid clientId,

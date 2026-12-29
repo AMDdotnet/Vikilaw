@@ -43,9 +43,9 @@ public sealed class UpdateMatterCommandHandler(
                 _ => Result.Failure(MatterMessages.NotFound),
             };
         }
-        catch (DuplicateInternalNumberException)
+        catch (DuplicateArchiveNumberException)
         {
-            return Result.Failure(MatterMessages.DuplicateInternalNumber);
+            return Result.Failure(MatterMessages.DuplicateArchiveNumber);
         }
         catch (InvalidMatterClientsException)
         {

@@ -9,14 +9,15 @@ public abstract class MatterInputValidator<T> : AbstractValidator<T>
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.InternalNumber)
-            .NotEmpty().WithMessage("شماره‌ی داخلی پرونده را وارد کنید.")
-            .MaximumLength(MatterRules.InternalNumberMaxLength)
-            .WithMessage("شماره‌ی داخلی نباید بیش از {MaxLength} کاراکتر باشد.");
+        RuleFor(x => x.ArchiveNumber)
+            .NotEmpty().WithMessage("شماره بایگانی پرونده را وارد کنید.")
+            .MaximumLength(MatterRules.ArchiveNumberMaxLength)
+            .WithMessage("شماره بایگانی نباید بیش از {MaxLength} کاراکتر باشد.");
 
-        RuleFor(x => x.CourtCaseNumber)
-            .MaximumLength(MatterRules.CourtCaseNumberMaxLength)
-            .WithMessage("شماره‌ی پرونده‌ی قضایی نباید بیش از {MaxLength} کاراکتر باشد.");
+        RuleFor(x => x.CaseNumber)
+            .NotEmpty().WithMessage("شماره پرونده را وارد کنید.")
+            .MaximumLength(MatterRules.CaseNumberMaxLength)
+            .WithMessage("شماره پرونده نباید بیش از {MaxLength} کاراکتر باشد.");
 
         RuleFor(x => x.Title)
             .NotEmpty().WithMessage("عنوان پرونده را وارد کنید.")
@@ -34,7 +35,6 @@ public abstract class MatterInputValidator<T> : AbstractValidator<T>
         RuleFor(x => x.Status)
             .IsInEnum().WithMessage("وضعیت پرونده نامعتبر است.");
 
-        // قانون کسب‌وکار: هر پرونده باید حداقل به یک موکل متصل باشد.
         RuleFor(x => x.Clients)
             .NotNull().WithMessage("حداقل یک موکل برای پرونده انتخاب کنید.")
             .Must(clients => clients.Count > 0).WithMessage("حداقل یک موکل برای پرونده انتخاب کنید.")

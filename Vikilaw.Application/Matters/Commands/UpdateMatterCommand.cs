@@ -4,8 +4,8 @@ namespace Vikilaw.Application.Matters.Commands;
 
 public sealed record UpdateMatterCommand(
     Guid MatterId,
-    string InternalNumber,
-    string? CourtCaseNumber,
+    string ArchiveNumber,
+    string CaseNumber,
     string Title,
     string? Subject,
     string? Description,

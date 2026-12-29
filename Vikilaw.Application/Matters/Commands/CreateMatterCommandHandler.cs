@@ -33,9 +33,9 @@ public sealed class CreateMatterCommandHandler(
 
             return Result<Guid>.Success(matterId);
         }
-        catch (DuplicateInternalNumberException)
+        catch (DuplicateArchiveNumberException)
         {
-            return Result<Guid>.Failure(MatterMessages.DuplicateInternalNumber);
+            return Result<Guid>.Failure(MatterMessages.DuplicateArchiveNumber);
         }
         catch (InvalidMatterClientsException)
         {

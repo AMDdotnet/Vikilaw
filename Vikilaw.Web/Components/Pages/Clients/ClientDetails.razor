@@ -135,7 +135,7 @@ else
             <table class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>شماره‌ی داخلی</th>
+                        <th>شماره بایگانی</th>
                         <th>عنوان</th>
                         <th>وضعیت</th>
                         <th>تاریخ ایجاد</th>
@@ -145,7 +145,7 @@ else
                     @foreach (var matter in matters.Items)
                     {
                         <tr>
-                            <td><span dir="ltr">@matter.InternalNumber</span></td>
+                            <td><span dir="ltr">@matter.ArchiveNumber</span></td>
                             <td>
                                 <a href="@($"/matters/{matter.Id}")">@matter.Title</a>
                                 @if (matter.IsArchived)

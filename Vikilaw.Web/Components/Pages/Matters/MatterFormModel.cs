@@ -21,17 +21,15 @@ public sealed class MatterClientFormItem
     public string? Notes { get; set; }
 }
 
-/// <summary>
-/// مدل فرم پرونده. اعتبارسنجی اینجا فقط برای بازخورد سریع است؛ مرجع اصلی FluentValidation در Application است.
-/// </summary>
 public sealed class MatterFormModel
 {
-    [Required(ErrorMessage = "شماره‌ی داخلی پرونده را وارد کنید.")]
-    [StringLength(MatterRules.InternalNumberMaxLength, ErrorMessage = "شماره‌ی داخلی نباید بیش از {1} کاراکتر باشد.")]
-    public string InternalNumber { get; set; } = string.Empty;
+    [Required(ErrorMessage = "شماره بایگانی پرونده را وارد کنید.")]
+    [StringLength(MatterRules.ArchiveNumberMaxLength, ErrorMessage = "شماره بایگانی نباید بیش از {1} کاراکتر باشد.")]
+    public string ArchiveNumber { get; set; } = string.Empty;
 
-    [StringLength(MatterRules.CourtCaseNumberMaxLength, ErrorMessage = "شماره‌ی پرونده‌ی قضایی نباید بیش از {1} کاراکتر باشد.")]
-    public string? CourtCaseNumber { get; set; }
+    [Required(ErrorMessage = "شماره پرونده را وارد کنید.")]
+    [StringLength(MatterRules.CaseNumberMaxLength, ErrorMessage = "شماره پرونده نباید بیش از {1} کاراکتر باشد.")]
+    public string CaseNumber { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "عنوان پرونده را وارد کنید.")]
     [StringLength(MatterRules.TitleMaxLength, ErrorMessage = "عنوان نباید بیش از {1} کاراکتر باشد.")]
@@ -51,17 +49,17 @@ public sealed class MatterFormModel
         Clients.Select(x => new MatterClientInput(x.ClientId, x.RoleInMatter, x.Notes)).ToList();
 
     public CreateMatterCommand ToCreateCommand() =>
-        new(InternalNumber, CourtCaseNumber, Title, Subject, Description, Status, ToClientInputs());
+        new(ArchiveNumber, CaseNumber, Title, Subject, Description, Status, ToClientInputs());
 
     public UpdateMatterCommand ToUpdateCommand(Guid matterId) =>
-        new(matterId, InternalNumber, CourtCaseNumber, Title, Subject, Description, Status, ToClientInputs());
+        new(matterId, ArchiveNumber, CaseNumber, Title, Subject, Description, Status, ToClientInputs());
 
     public static MatterFormModel From(MatterDetailsDto matter)
     {
         var model = new MatterFormModel
         {
-            InternalNumber = matter.InternalNumber,
-            CourtCaseNumber = matter.CourtCaseNumber,
+            ArchiveNumber = matter.ArchiveNumber,
+            CaseNumber = matter.CaseNumber,
             Title = matter.Title,
             Subject = matter.Subject,
             Description = matter.Description,

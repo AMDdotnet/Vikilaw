@@ -4,7 +4,6 @@ using Vikilaw.Application.Matters.DTOs;
 
 namespace Vikilaw.Application.Abstractions.Persistence;
 
-/// <summary>همه‌ی متدها در محدوده‌ی یک وکیل کار می‌کنند؛ lawyerId همیشه از ICurrentLawyer می‌آید.</summary>
 public interface IMatterStore
 {
     Task<PagedResult<MatterListItemDto>> SearchAsync(
@@ -19,7 +18,7 @@ public interface IMatterStore
         Guid matterId,
         CancellationToken cancellationToken = default);
 
-    /// <exception cref="Common.Exceptions.DuplicateInternalNumberException"/>
+    /// <exception cref="Common.Exceptions.DuplicateArchiveNumberException"/>
     /// <exception cref="Common.Exceptions.InvalidMatterClientsException"/>
     Task<Guid> AddAsync(
         Guid lawyerId,
@@ -27,7 +26,7 @@ public interface IMatterStore
         DateTimeOffset createdAtUtc,
         CancellationToken cancellationToken = default);
 
-    /// <exception cref="Common.Exceptions.DuplicateInternalNumberException"/>
+    /// <exception cref="Common.Exceptions.DuplicateArchiveNumberException"/>
     /// <exception cref="Common.Exceptions.InvalidMatterClientsException"/>
     Task<MatterUpdateOutcome> UpdateAsync(
         Guid lawyerId,
@@ -42,7 +41,6 @@ public interface IMatterStore
         DateTimeOffset archivedAtUtc,
         CancellationToken cancellationToken = default);
 
-    /// <returns>true فقط اگر پرونده‌ی بایگانی‌شده‌ی این وکیل همین حالا از بایگانی خارج شد.</returns>
     Task<bool> UnarchiveAsync(
         Guid lawyerId,
         Guid matterId,

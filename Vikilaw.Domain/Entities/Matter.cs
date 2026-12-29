@@ -6,8 +6,8 @@ public class Matter
 {
     public Guid Id { get; set; }
     public Guid LawyerId { get; set; }
-    public string InternalNumber { get; set; } = null!;
-    public string? CourtCaseNumber { get; set; }
+    public string ArchiveNumber { get; set; } = null!;
+    public string CaseNumber { get; set; } = null!;
     public string Title { get; set; } = null!;
     public string? Description { get; set; }
     public string? Subject { get; set; }

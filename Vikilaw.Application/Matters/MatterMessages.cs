@@ -4,7 +4,7 @@ internal static class MatterMessages
 {
     public const string NotFound = "پرونده پیدا نشد.";
 
-    public const string DuplicateInternalNumber = "پرونده‌ای با این شماره‌ی داخلی قبلاً ثبت شده است.";
+    public const string DuplicateArchiveNumber = "پرونده‌ای با این شماره بایگانی قبلاً ثبت شده است.";
 
     public const string InvalidClients = "یک یا چند موکل انتخاب‌شده معتبر نیستند یا بایگانی شده‌اند.";
 

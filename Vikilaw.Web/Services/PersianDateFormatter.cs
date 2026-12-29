@@ -3,10 +3,6 @@ using Vikilaw.Application.Identity.Queries;
 
 namespace Vikilaw.Web.Services;
 
-/// <remarks>
-/// PersianCalendar در .NET در برخی تاریخ‌ها ممکن است یک روز اختلاف داشته باشد؛
-/// این موضوع در فاز تقویم و رویدادها دوباره بررسی می‌شود.
-/// </remarks>
 public sealed class PersianDateFormatter(GetLawyerProfileQueryHandler getLawyerProfile)
 {
     private static readonly PersianCalendar Calendar = new();

@@ -2,9 +2,9 @@ namespace Vikilaw.Application.Matters;
 
 public static class MatterRules
 {
-    public const int InternalNumberMaxLength = 50;
+    public const int ArchiveNumberMaxLength = 50;
 
-    public const int CourtCaseNumberMaxLength = 50;
+    public const int CaseNumberMaxLength = 50;
 
     public const int TitleMaxLength = 300;
 
@@ -24,7 +24,6 @@ public static class MatterRules
 
     public const int DefaultPageSize = 20;
 
-    /// <summary>سقف فنی برای جلوگیری از درخواست‌های غیرمنطقی؛ BRD سقفی تعریف نکرده است.</summary>
     public const int MaxClientsPerMatter = 50;
 
     public const int MinFilterYear = 1900;

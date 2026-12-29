@@ -80,7 +80,6 @@
 
         try
         {
-            // فقط موکلان فعال قابل انتخاب‌اند (IncludeArchived = false).
             var response = await GetClients.HandleAsync(
                 new GetClientsQuery(searchText, false, 1, PickerPageSize));
 

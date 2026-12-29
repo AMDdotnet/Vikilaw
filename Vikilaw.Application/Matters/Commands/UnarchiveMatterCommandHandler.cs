@@ -4,7 +4,6 @@ using Vikilaw.Application.Common;
 
 namespace Vikilaw.Application.Matters.Commands;
 
-/// <summary>قانون BR-006: بازگشت از بایگانی فقط با اقدام صریح کاربر (این Command) انجام می‌شود.</summary>
 public sealed class UnarchiveMatterCommandHandler(
     ICurrentLawyer currentLawyer,
     IMatterStore store,

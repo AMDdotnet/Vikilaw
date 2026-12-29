@@ -5,16 +5,8 @@ namespace Vikilaw.Application.Matters;
 
 public static class MatterInputNormalizer
 {
-    /// <summary>ارقام فارسی/عربی به لاتین و حذف فاصله‌های اضافه؛ برای شماره‌ی داخلی و قضایی.</summary>
     public static string NormalizeNumber(string? value) =>
         ClientInputNormalizer.CollapseSpaces(ClientInputNormalizer.NormalizeDigits(value ?? string.Empty));
-
-    public static string? NormalizeOptionalNumber(string? value)
-    {
-        var normalized = NormalizeNumber(value);
-
-        return normalized.Length == 0 ? null : normalized;
-    }
 
     public static string? NormalizeOptionalName(string? value)
     {
@@ -35,8 +27,8 @@ public static class MatterInputNormalizer
             .ToList();
 
         return new MatterData(
-            NormalizeNumber(input.InternalNumber),
-            NormalizeOptionalNumber(input.CourtCaseNumber),
+            NormalizeNumber(input.ArchiveNumber),
+            NormalizeNumber(input.CaseNumber),
             ClientInputNormalizer.NormalizeName(input.Title),
             NormalizeOptionalName(input.Subject),
             ClientInputNormalizer.NormalizeOptionalText(input.Description),

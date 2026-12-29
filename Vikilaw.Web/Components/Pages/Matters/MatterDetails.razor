@@ -34,14 +34,11 @@ else
     }
 
     <dl class="row">
-        <dt class="col-sm-3">شماره‌ی داخلی</dt>
-        <dd class="col-sm-9"><span dir="ltr">@matter.InternalNumber</span></dd>
+        <dt class="col-sm-3">شماره بایگانی</dt>
+        <dd class="col-sm-9"><span dir="ltr">@matter.ArchiveNumber</span></dd>
 
-        <dt class="col-sm-3">شماره‌ی پرونده‌ی قضایی</dt>
-        <dd class="col-sm-9">
-            @if (string.IsNullOrEmpty(matter.CourtCaseNumber)) { <span class="text-muted">—</span> }
-            else { <span dir="ltr">@matter.CourtCaseNumber</span> }
-        </dd>
+        <dt class="col-sm-3">شماره پرونده</dt>
+        <dd class="col-sm-9"><span dir="ltr">@matter.CaseNumber</span></dd>
 
         <dt class="col-sm-3">موضوع</dt>
         <dd class="col-sm-9">
