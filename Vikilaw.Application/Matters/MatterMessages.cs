@@ -6,6 +6,8 @@ internal static class MatterMessages
 
     public const string DuplicateArchiveNumber = "پرونده‌ای با این شماره بایگانی قبلاً ثبت شده است.";
 
+    public const string DuplicateCaseNumber = "پرونده‌ای با این شماره قبلاً ثبت شده است.";
+
     public const string InvalidClients = "یک یا چند موکل انتخاب‌شده معتبر نیستند یا بایگانی شده‌اند.";
 
     public const string ArchivedNotEditable = "پرونده‌ی بایگانی‌شده قابل ویرایش نیست. ابتدا آن را از بایگانی خارج کنید.";

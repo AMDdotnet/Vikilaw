@@ -13,6 +13,7 @@ namespace Vikilaw.Infrastructure.Persistence;
 internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFactory) : IMatterStore
 {
     private const string ArchiveNumberIndexName = "UX_Matters_LawyerId_ArchiveNumber";
+    private const string CaseNumberIndexName = "UX_Matters_LawyerId_CaseNumber";
 
     public async Task<PagedResult<MatterListItemDto>> SearchAsync(
         Guid lawyerId,
@@ -397,6 +398,10 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
         {
             throw new DuplicateArchiveNumberException(exception);
         }
+        catch (DbUpdateException exception) when (IsCaseNumberViolation(exception))
+        {
+            throw new DuplicateCaseNumberException(exception);
+        }
     }
 
     private static bool IsArchiveNumberViolation(DbUpdateException exception) =>
@@ -404,6 +409,13 @@ internal sealed class MatterStore(IDbContextFactory<AppDbContext> dbContextFacto
         {
             SqlState: PostgresErrorCodes.UniqueViolation,
             ConstraintName: ArchiveNumberIndexName,
+        };
+
+    private static bool IsCaseNumberViolation(DbUpdateException exception) =>
+        exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: CaseNumberIndexName,
         };
 
     private static string EscapeLikePattern(string value) =>

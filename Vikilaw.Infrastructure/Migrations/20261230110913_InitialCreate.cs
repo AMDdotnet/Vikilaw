@@ -164,7 +164,7 @@ namespace Vikilaw.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     FirstName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     LastName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    TimeZoneId = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    TimeZoneId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     CreatedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false)
                 },
@@ -214,8 +214,8 @@ namespace Vikilaw.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     LawyerId = table.Column<Guid>(type: "uuid", nullable: false),
-                    InternalNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    CourtCaseNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    ArchiveNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    CaseNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     Title = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
                     Description = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
                     Subject = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
@@ -465,11 +465,6 @@ namespace Vikilaw.Infrastructure.Migrations
                 columns: new[] { "LawyerId", "StartAtUtc" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Matters_LawyerId_CourtCaseNumber",
-                table: "Matters",
-                columns: new[] { "LawyerId", "CourtCaseNumber" });
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Matters_LawyerId_CreatedAtUtc",
                 table: "Matters",
                 columns: new[] { "LawyerId", "CreatedAtUtc" });
@@ -480,9 +475,15 @@ namespace Vikilaw.Infrastructure.Migrations
                 columns: new[] { "LawyerId", "Status" });
 
             migrationBuilder.CreateIndex(
-                name: "UX_Matters_LawyerId_InternalNumber",
+                name: "UX_Matters_LawyerId_ArchiveNumber",
                 table: "Matters",
-                columns: new[] { "LawyerId", "InternalNumber" },
+                columns: new[] { "LawyerId", "ArchiveNumber" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UX_Matters_LawyerId_CaseNumber",
+                table: "Matters",
+                columns: new[] { "LawyerId", "CaseNumber" },
                 unique: true);
 
             migrationBuilder.CreateIndex(

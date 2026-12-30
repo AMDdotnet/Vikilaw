@@ -37,6 +37,10 @@ public sealed class CreateMatterCommandHandler(
         {
             return Result<Guid>.Failure(MatterMessages.DuplicateArchiveNumber);
         }
+        catch (DuplicateCaseNumberException)
+        {
+            return Result<Guid>.Failure(MatterMessages.DuplicateCaseNumber);
+        }
         catch (InvalidMatterClientsException)
         {
             return Result<Guid>.Failure(MatterMessages.InvalidClients);

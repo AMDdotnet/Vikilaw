@@ -12,8 +12,8 @@ using Vikilaw.Infrastructure.Persistence;
 namespace Vikilaw.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261224164339_ModifyConfigurations")]
-    partial class ModifyConfigurations
+    [Migration("20261230110913_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -319,15 +319,21 @@ namespace Vikilaw.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ArchiveNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTimeOffset?>("ArchivedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset?>("ClosedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("CourtCaseNumber")
+                    b.Property<string>("CaseNumber")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset?>("ClosedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -335,11 +341,6 @@ namespace Vikilaw.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
-
-                    b.Property<string>("InternalNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("LawyerId")
                         .HasColumnType("uuid");
@@ -364,15 +365,16 @@ namespace Vikilaw.Infrastructure.Migrations
                     b.HasAlternateKey("LawyerId", "Id")
                         .HasName("AK_Matters_LawyerId_Id");
 
-                    b.HasIndex("LawyerId", "CourtCaseNumber")
-                        .HasDatabaseName("IX_Matters_LawyerId_CourtCaseNumber");
+                    b.HasIndex("LawyerId", "ArchiveNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Matters_LawyerId_ArchiveNumber");
+
+                    b.HasIndex("LawyerId", "CaseNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Matters_LawyerId_CaseNumber");
 
                     b.HasIndex("LawyerId", "CreatedAtUtc")
                         .HasDatabaseName("IX_Matters_LawyerId_CreatedAtUtc");
-
-                    b.HasIndex("LawyerId", "InternalNumber")
-                        .IsUnique()
-                        .HasDatabaseName("UX_Matters_LawyerId_InternalNumber");
 
                     b.HasIndex("LawyerId", "Status")
                         .HasDatabaseName("IX_Matters_LawyerId_Status");

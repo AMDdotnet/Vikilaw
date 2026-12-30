@@ -53,7 +53,7 @@ public class MatterConfiguration : IEntityTypeConfiguration<Matter>
 
         builder.HasIndex(x => new { x.LawyerId, x.CaseNumber })
             .IsUnique()
-            .HasDatabaseName("IX_Matters_LawyerId_CaseNumber");
+            .HasDatabaseName("UX_Matters_LawyerId_CaseNumber");
 
         builder.HasIndex(x => new { x.LawyerId, x.Status })
             .HasDatabaseName("IX_Matters_LawyerId_Status");

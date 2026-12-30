@@ -368,7 +368,7 @@ namespace Vikilaw.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId", "CaseNumber")
                         .IsUnique()
-                        .HasDatabaseName("IX_Matters_LawyerId_CaseNumber");
+                        .HasDatabaseName("UX_Matters_LawyerId_CaseNumber");
 
                     b.HasIndex("LawyerId", "CreatedAtUtc")
                         .HasDatabaseName("IX_Matters_LawyerId_CreatedAtUtc");
