@@ -1,0 +1,353 @@
+@implements IDisposable
+
+@inject GetMatterDocumentsQueryHandler GetDocuments
+@inject UploadDocumentCommandHandler UploadDocument
+@inject UpdateDocumentDescriptionCommandHandler UpdateDescription
+@inject DeleteDocumentCommandHandler DeleteDocument
+@inject PersianDateFormatter DateFormatter
+@inject ILogger<MatterDocuments> Logger
+
+<h2 class="h5 mt-4">اسناد</h2>
+
+@if (!IsArchived)
+{
+    <div class="card mb-3">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="documentFile" class="form-label mb-1">فایل</label>
+                <InputFile @key="inputKey" id="documentFile" class="form-control"
+                           accept="@DocumentFileTypes.AcceptAttribute" disabled="@isBusy" OnChange="SelectFile" />
+            </div>
+            <div class="col-12 col-md-5">
+                <label for="documentDescription" class="form-label mb-1">توضیحات (اختیاری)</label>
+                <input id="documentDescription" class="form-control" maxlength="@DocumentRules.DescriptionMaxLength"
+                       disabled="@isBusy" @bind="newDescription" />
+            </div>
+            <div class="col-auto">
+                <button type="button" class="btn btn-primary" disabled="@(isBusy || selectedFile is null)" @onclick="UploadAsync">
+                    @(isUploading ? "در حال آپلود..." : "آپلود")
+                </button>
+            </div>
+            <div class="col-12 form-text">
+                حداکثر @PersianDigits.From(DocumentRules.MaxSizeMegabytes) مگابایت؛ PDF، تصویر، Word، Excel، ZIP و فایل صوتی.
+            </div>
+        </div>
+    </div>
+}
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<form class="d-flex gap-2 mb-2" @onsubmit="SearchAsync">
+    <input type="search" class="form-control" style="max-width: 20rem;" placeholder="جست‌وجو در نام فایل"
+           aria-label="جست‌وجو در نام فایل" maxlength="@DocumentRules.SearchTextMaxLength"
+           @bind="searchText" @bind:event="oninput" />
+    <button type="submit" class="btn btn-outline-primary">جست‌وجو</button>
+</form>
+
+@if (result is null)
+{
+    <p>در حال بارگذاری...</p>
+}
+else if (result.TotalCount == 0)
+{
+    <p class="text-muted">سندی پیدا نشد.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>نام فایل</th>
+                    <th>حجم</th>
+                    <th>توضیحات</th>
+                    <th>تاریخ آپلود</th>
+                    <th><span class="visually-hidden">عملیات</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var document in result.Items)
+                {
+                    <tr @key="document.Id">
+                        <td><bdi>@document.OriginalFileName</bdi></td>
+                        <td class="text-nowrap">@FormatSize(document.SizeBytes)</td>
+                        <td>
+                            @if (editingId == document.Id)
+                            {
+                                <input class="form-control form-control-sm" aria-label="توضیحات"
+                                       maxlength="@DocumentRules.DescriptionMaxLength" @bind="editedDescription" />
+                            }
+                            else if (string.IsNullOrEmpty(document.Description))
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                            else
+                            {
+                                <span>@document.Description</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@DateFormatter.Format(document.UploadedAtUtc)</td>
+                        <td class="text-nowrap text-end">
+                            @if (editingId == document.Id)
+                            {
+                                <button type="button" class="btn btn-sm btn-primary" disabled="@isBusy" @onclick="SaveDescriptionAsync">ذخیره</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@isBusy" @onclick="() => editingId = null">انصراف</button>
+                            }
+                            else if (deletingId == document.Id)
+                            {
+                                <span class="me-1">حذف شود؟</span>
+                                <button type="button" class="btn btn-sm btn-danger" disabled="@isBusy" @onclick="DeleteAsync">بله</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@isBusy" @onclick="() => deletingId = null">خیر</button>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-outline-primary" href="@($"/documents/{document.Id}/download")" download>دانلود</a>
+                                @if (!IsArchived)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@isBusy" @onclick="() => StartEdit(document)">ویرایش توضیحات</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" disabled="@isBusy" @onclick="() => StartDelete(document.Id)">حذف</button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (result.TotalPages > 1)
+    {
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    disabled="@(result.Page <= 1)" @onclick="() => GoToPageAsync(result.Page - 1)">قبلی</button>
+            <span>صفحه‌ی @PersianDigits.From(result.Page) از @PersianDigits.From(result.TotalPages)</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    disabled="@(result.Page >= result.TotalPages)" @onclick="() => GoToPageAsync(result.Page + 1)">بعدی</button>
+        </div>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Guid MatterId { get; set; }
+
+    [Parameter]
+    public bool IsArchived { get; set; }
+
+    private readonly CancellationTokenSource disposal = new();
+
+    private PagedResult<DocumentListItemDto>? result;
+    private Guid? loadedMatterId;
+    private string? searchText;
+    private int page = 1;
+
+    private IBrowserFile? selectedFile;
+    private string? newDescription;
+    private int inputKey;
+
+    private Guid? editingId;
+    private string? editedDescription;
+    private Guid? deletingId;
+
+    private bool isBusy;
+    private bool isUploading;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedMatterId == MatterId)
+        {
+            return;
+        }
+
+        loadedMatterId = MatterId;
+        page = 1;
+        await LoadAsync();
+    }
+
+    private void SelectFile(InputFileChangeEventArgs args)
+    {
+        errorMessage = null;
+        selectedFile = args.File;
+
+        if (selectedFile.Size > DocumentRules.MaxSizeBytes)
+        {
+            errorMessage = $"حجم فایل بیشتر از {PersianDigits.From(DocumentRules.MaxSizeMegabytes)} مگابایت است.";
+            ResetFileInput();
+        }
+    }
+
+    private Task UploadAsync()
+    {
+        if (selectedFile is not { } file)
+        {
+            return Task.CompletedTask;
+        }
+
+        return RunAsync(async () =>
+        {
+            isUploading = true;
+
+            try
+            {
+                await using var content = file.OpenReadStream(DocumentRules.MaxSizeBytes, disposal.Token);
+
+                var response = await UploadDocument.HandleAsync(
+                    new UploadDocumentCommand(MatterId, file.Name, content, newDescription),
+                    disposal.Token);
+
+                if (response.Succeeded)
+                {
+                    newDescription = null;
+                    searchText = null;
+                    page = 1;
+                    ResetFileInput();
+                }
+
+                return response;
+            }
+            finally
+            {
+                isUploading = false;
+            }
+        });
+    }
+
+    private void StartEdit(DocumentListItemDto document)
+    {
+        deletingId = null;
+        editingId = document.Id;
+        editedDescription = document.Description;
+    }
+
+    private void StartDelete(Guid documentId)
+    {
+        editingId = null;
+        deletingId = documentId;
+    }
+
+    private Task SaveDescriptionAsync() => editingId is { } documentId
+        ? RunAsync(async () =>
+        {
+            var response = await UpdateDescription.HandleAsync(
+                new UpdateDocumentDescriptionCommand(documentId, editedDescription),
+                disposal.Token);
+
+            if (response.Succeeded)
+            {
+                editingId = null;
+            }
+
+            return response;
+        })
+        : Task.CompletedTask;
+
+    private Task DeleteAsync() => deletingId is { } documentId
+        ? RunAsync(async () =>
+        {
+            var response = await DeleteDocument.HandleAsync(new DeleteDocumentCommand(documentId), disposal.Token);
+            deletingId = null;
+
+            return response;
+        })
+        : Task.CompletedTask;
+
+    private async Task RunAsync(Func<Task<Result>> action)
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+        errorMessage = null;
+
+        try
+        {
+            var response = await action();
+
+            if (!response.Succeeded)
+            {
+                errorMessage = string.Join(" ", response.Errors);
+            }
+
+            await LoadAsync();
+        }
+        catch (OperationCanceledException) when (disposal.IsCancellationRequested)
+        {
+            // The user left the page.
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Document operation failed for matter {MatterId}.", MatterId);
+            errorMessage = "عملیات انجام نشد. دوباره تلاش کنید.";
+            ResetFileInput();
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private Task SearchAsync()
+    {
+        page = 1;
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int target)
+    {
+        page = target;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var response = await GetDocuments.HandleAsync(
+            new GetMatterDocumentsQuery(MatterId, searchText, page),
+            disposal.Token);
+
+        if (response.Succeeded && response.Value is { } paged)
+        {
+            // Deleting the last item of a page leaves it empty.
+            if (paged.Items.Count == 0 && page > 1)
+            {
+                page--;
+                await LoadAsync();
+                return;
+            }
+
+            result = paged;
+        }
+    }
+
+    private void ResetFileInput()
+    {
+        selectedFile = null;
+        inputKey++;
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        const long kilobyte = 1024;
+        const long megabyte = kilobyte * 1024;
+
+        if (kilobyte > bytes)
+        {
+            return $"{PersianDigits.From((int)bytes)} بایت";
+        }
+
+        return megabyte > bytes
+            ? $"{PersianDigits.From((int)(bytes / kilobyte))} کیلوبایت"
+            : $"{PersianDigits.From((int)(bytes / megabyte))} مگابایت";
+    }
+
+    public void Dispose()
+    {
+        disposal.Cancel();
+        disposal.Dispose();
+    }
+}
