@@ -7,6 +7,7 @@ using Vikilaw.Infrastructure;
 using Vikilaw.Web.Authentication;
 using Vikilaw.Web.Components;
 using Vikilaw.Web.Components.Account;
+using Vikilaw.Web.Endpoints;
 using Vikilaw.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -103,5 +104,6 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapAdditionalIdentityEndpoints();
+app.MapDocumentEndpoints();
 
 app.Run();

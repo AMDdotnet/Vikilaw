@@ -19,6 +19,7 @@ public interface IMatterStore
         CancellationToken cancellationToken = default);
 
     /// <exception cref="Common.Exceptions.DuplicateArchiveNumberException"/>
+    /// <exception cref="Common.Exceptions.DuplicateCaseNumberException"/>
     /// <exception cref="Common.Exceptions.InvalidMatterClientsException"/>
     Task<Guid> AddAsync(
         Guid lawyerId,
@@ -27,6 +28,7 @@ public interface IMatterStore
         CancellationToken cancellationToken = default);
 
     /// <exception cref="Common.Exceptions.DuplicateArchiveNumberException"/>
+    /// <exception cref="Common.Exceptions.DuplicateCaseNumberException"/>
     /// <exception cref="Common.Exceptions.InvalidMatterClientsException"/>
     Task<MatterUpdateOutcome> UpdateAsync(
         Guid lawyerId,

@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Vikilaw.Application.Clients.Commands;
 using Vikilaw.Application.Clients.Queries;
 using Vikilaw.Application.Clients.Validators;
+using Vikilaw.Application.Documents.Commands;
+using Vikilaw.Application.Documents.Queries;
 using Vikilaw.Application.Identity.Commands;
 using Vikilaw.Application.Matters.Commands;
 using Vikilaw.Application.Matters.Queries;
@@ -43,6 +45,12 @@ public static class DependencyInjection
         services.AddScoped<UnarchiveMatterCommandHandler>();
         services.AddScoped<GetMatterByIdQueryHandler>();
         services.AddScoped<GetMattersQueryHandler>();
+
+        services.AddScoped<UploadDocumentCommandHandler>();
+        services.AddScoped<UpdateDocumentDescriptionCommandHandler>();
+        services.AddScoped<DeleteDocumentCommandHandler>();
+        services.AddScoped<GetMatterDocumentsQueryHandler>();
+        services.AddScoped<GetDocumentDownloadQueryHandler>();
 
         return services;
     }

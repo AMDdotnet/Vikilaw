@@ -5,9 +5,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Vikilaw.Application.Abstractions.Persistence;
 using Vikilaw.Application.Abstractions.Security;
+using Vikilaw.Application.Abstractions.Storage;
 using Vikilaw.Application.Identity;
 using Vikilaw.Infrastructure.Identity;
 using Vikilaw.Infrastructure.Persistence;
+using Vikilaw.Infrastructure.Storage;
 
 namespace Vikilaw.Infrastructure;
 
@@ -61,6 +63,11 @@ public static class DependencyInjection
         services.AddScoped<ILawyerProfileStore, LawyerProfileStore>();
         services.AddScoped<IClientStore, ClientStore>();
         services.AddScoped<IMatterStore, MatterStore>();
+        services.AddScoped<IDocumentStore, DocumentStore>();
+
+        // File storage
+        services.Configure<S3StorageOptions>(configuration.GetSection(S3StorageOptions.SectionName));
+        services.AddSingleton<IFileStorage, S3FileStorage>();
 
         return services;
     }
